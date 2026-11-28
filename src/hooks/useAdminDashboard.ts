@@ -4,10 +4,10 @@ import useAdminProducts from './useAdminProducts'
 import useAdminReservations from './useAdminReservations'
 import useAdminOffers from './useAdminOffers'
 
-export type AdminTab = 'resumen' | 'usuarios' | 'comercios' | 'productos' | 'reservas' | 'ofertas'
+export type AdminTab = 'usuarios' | 'comercios' | 'productos' | 'reservas' | 'ofertas'
 
 export default function useAdminDashboard() {
-  const [activeTab, setActiveTab] = useState<AdminTab>('resumen')
+  const [activeTab, setActiveTab] = useState<AdminTab>('usuarios')
   const accounts = useAdminAccounts()
   const products = useAdminProducts()
   const reservations = useAdminReservations()
@@ -28,7 +28,6 @@ export default function useAdminDashboard() {
     handleStoreDelete: accounts.handleStoreDelete,
     handleProductStatusChange: products.handleProductStatusChange,
     handleProductDelete: products.handleProductDelete,
-    handleProductEvidenceRead: products.handleProductEvidenceRead,
     handleReservationStatusChange: reservations.handleReservationStatusChange,
     handleReservationDelete: reservations.handleReservationDelete,
   }

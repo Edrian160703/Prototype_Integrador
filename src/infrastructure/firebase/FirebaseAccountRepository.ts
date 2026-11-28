@@ -32,16 +32,11 @@ export class FirebaseAccountRepository implements AccountReader, AccountWriter {
       const data = item.data()
       return {
         id: item.id,
-        uid: typeof data.uid === 'string' ? data.uid : item.id,
         role,
         displayName: typeof data.displayName === 'string'
           ? data.displayName
           : typeof data.email === 'string' ? data.email : 'Usuario',
         email: typeof data.email === 'string' ? data.email : '',
-        dni: typeof data.dni === 'string' ? data.dni : undefined,
-        phone: typeof data.phone === 'string' ? data.phone : undefined,
-        ruc: typeof data.ruc === 'string' ? data.ruc : undefined,
-        address: typeof data.address === 'string' ? data.address : undefined,
         status: data.accountStatus === 'suspendida' || data.accountStatus === 'pendiente'
           ? data.accountStatus
           : 'activa',

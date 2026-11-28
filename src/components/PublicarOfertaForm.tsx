@@ -4,6 +4,7 @@ import {
   DESCRIPCION_MAX,
   IMAGEN_URL_MAX,
   normalizeDecimalOnBlur,
+  sanitizeDecimalInput,
   NOMBRE_MAX,
 } from '../utils/ofertaForm'
 
@@ -17,9 +18,9 @@ export default function PublicarOfertaForm() {
     fechaAnio,
     fechaHora,
     errors,
+    markOfertaTouched,
     imageMode,
     imagePreview,
-    foodImageSelected,
     imageError,
     urlInput,
     imageScanning,
@@ -135,8 +136,9 @@ export default function PublicarOfertaForm() {
               type="text"
               inputMode="decimal"
               value={form.precio_original}
-              onChange={(event) => updateField('precio_original', event.target.value)}
+              onChange={(event) => updateField('precio_original', sanitizeDecimalInput(event.target.value))}
               onBlur={(event) => updateField('precio_original', normalizeDecimalOnBlur(event.target.value))}
+              maxLength={6}
               placeholder="Ej. 25.90"
               aria-invalid={Boolean(errors.precio_original)}
             />
@@ -149,8 +151,12 @@ export default function PublicarOfertaForm() {
               type="text"
               inputMode="decimal"
               value={form.precio_oferta}
-              onChange={(event) => updateField('precio_oferta', event.target.value)}
-              onBlur={(event) => updateField('precio_oferta', normalizeDecimalOnBlur(event.target.value))}
+              onChange={(event) => updateField('precio_oferta', sanitizeDecimalInput(event.target.value))}
+              onBlur={(event) => {
+                markOfertaTouched()
+                updateField('precio_oferta', normalizeDecimalOnBlur(event.target.value))
+              }}
+              maxLength={5}
               placeholder="Ej. 12.90"
               aria-invalid={Boolean(errors.precio_oferta)}
             />
@@ -173,6 +179,7 @@ export default function PublicarOfertaForm() {
               inputMode="numeric"
               value={form.cantidad_disponible}
               onChange={(event) => updateField('cantidad_disponible', event.target.value.replace(/[^\d]/g, ''))}
+              maxLength={4}
               placeholder="Ej. 8"
               aria-invalid={Boolean(errors.cantidad_disponible)}
             />
@@ -275,12 +282,13 @@ export default function PublicarOfertaForm() {
         </div>
       </section>
 
+      {/* ---------- Vencimiento ---------- */}
       <section className="profile-section" aria-labelledby="oferta-vencimiento-title">
         <header className="profile-section-head">
           <span className="profile-section-icon" aria-hidden="true">📅</span>
           <div>
             <h2 id="oferta-vencimiento-title">Vencimiento del producto</h2>
-            <p>La fecha y su fotografía son obligatorias y deben coincidir.</p>
+            <p>La fecha y la foto de la etiqueta son obligatorias y deben coincidir.</p>
           </div>
         </header>
 
@@ -301,7 +309,7 @@ export default function PublicarOfertaForm() {
 
         <div className="field oferta-image-field">
           <label htmlFor="oferta-evidencia-vencimiento">
-            Fotografía de la etiqueta o evidencia (JPG, PNG o WEBP, máx. 5 MB)
+            Foto de la etiqueta de vencimiento (JPG, PNG o WEBP, máx. 5 MB)
           </label>
           <input
             id="oferta-evidencia-vencimiento"
@@ -315,12 +323,12 @@ export default function PublicarOfertaForm() {
 
         {expirationImageAnalyzing && (
           <span className="field-hint" role="status" aria-live="polite">
-            Verificando fecha de vencimiento...
+            Verificando fecha de vencimiento con IA…
           </span>
         )}
         {expirationImageValidated && (
           <span className="field-hint" role="status" aria-live="polite">
-            Validación completada.
+            ✓ La fecha de la etiqueta coincide.
           </span>
         )}
         {expirationImageError && (
@@ -329,12 +337,12 @@ export default function PublicarOfertaForm() {
 
         {expirationImagePreview && (
           <div className="oferta-image-preview">
-            <img src={expirationImagePreview} alt="Vista previa de la evidencia de vencimiento" />
+            <img src={expirationImagePreview} alt="Vista previa de la etiqueta de vencimiento" />
             <button
               type="button"
               className="oferta-image-remove"
               onClick={removeExpirationImage}
-              aria-label="Quitar fotografía de vencimiento"
+              aria-label="Quitar foto de vencimiento"
             >
               ×
             </button>
@@ -402,7 +410,7 @@ export default function PublicarOfertaForm() {
 
         {imageScanning && (
           <span className="field-hint" role="status" aria-live="polite">
-            Analizando imágenes...
+            Analizando imagen con IA…
           </span>
         )}
         {imageError && <span className="field-error">{imageError}</span>}
@@ -427,18 +435,7 @@ export default function PublicarOfertaForm() {
           <button type="button" className="btn btn-outline" onClick={resetForm} disabled={saving}>
             Limpiar formulario
           </button>
-          <button
-            type="submit"
-            className="btn btn-primary btn-publish"
-            disabled={
-              saving ||
-              imageScanning ||
-              expirationImageAnalyzing ||
-              !foodImageSelected ||
-              !form.imagen_url ||
-              !expirationImageValidated
-            }
-          >
+          <button type="submit" className="btn btn-primary btn-publish" disabled={saving || imageScanning || expirationImageAnalyzing || !expirationImageValidated}>
             {saving ? 'Publicando...' : 'Publicar oferta'}
           </button>
         </div>

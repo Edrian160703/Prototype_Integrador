@@ -31,9 +31,8 @@ describe('parseFoodScanResponse', () => {
     expect(parseFoodScanResponse('{}').isFood).toBe(false)
   })
 
-  it('no expone la etiqueta técnica de Gemini en el rechazo', () => {
-    expect(rejectionMessage({ isFood: false, confidence: 1, label: 'auto', reason: '' }))
-      .toBe('La imagen principal debe mostrar claramente un alimento.')
+  it('arma el mensaje de rechazo con lo detectado', () => {
+    expect(rejectionMessage({ isFood: false, confidence: 1, label: 'auto', reason: '' })).toContain('auto')
   })
 })
 
@@ -53,24 +52,10 @@ describe('parseExpirationDateResponse', () => {
   })
 
   it('rechaza resultados ambiguos, de baja confianza o con una fecha imposible', () => {
-    const ambiguous = parseExpirationDateResponse(JSON.stringify({
-      is_legible: true,
-      is_unambiguous: false,
-      date_iso: '2027-05-09',
-      confidence: 0.95,
-    }))
-    const lowConfidence = parseExpirationDateResponse(JSON.stringify({
-      is_legible: true,
-      is_unambiguous: true,
-      date_iso: '2027-05-09',
-      confidence: 0.4,
-    }))
-    const impossibleDate = parseExpirationDateResponse(JSON.stringify({
-      is_legible: true,
-      is_unambiguous: true,
-      date_iso: '2027-02-29',
-      confidence: 0.95,
-    }))
+    const base = { is_legible: true, is_unambiguous: true, date_iso: '2027-05-09', confidence: 0.95 }
+    const ambiguous = parseExpirationDateResponse(JSON.stringify({ ...base, is_unambiguous: false }))
+    const lowConfidence = parseExpirationDateResponse(JSON.stringify({ ...base, confidence: 0.4 }))
+    const impossibleDate = parseExpirationDateResponse(JSON.stringify({ ...base, date_iso: '2027-02-29' }))
 
     expect(ambiguous.isUnambiguous).toBe(false)
     expect(lowConfidence.isLegible).toBe(false)

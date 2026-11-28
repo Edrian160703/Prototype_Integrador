@@ -2,20 +2,19 @@ import { useState, type FormEvent } from 'react'
 import usePublicarOferta from './usePublicarOferta'
 import type { OfertaFormValidationContext, OfertaFormValues, FieldErrors } from '../utils/ofertaFormTypes'
 import { prepareOfertaSubmission } from '../utils/ofertaFormSubmission'
-import type { OfertaPublicationImages } from '../types/oferta'
-import { sameCalendarDate } from '../utils/dateOnly'
 
 interface OfertaSubmissionOptions {
   getValues: () => OfertaFormValues
   getValidationContext: () => OfertaFormValidationContext
-  getPublicationImages: (expectedDate: string) => OfertaPublicationImages | null
+  /** true solo si la foto de vencimiento fue analizada por IA y coincide con la fecha ingresada. */
+  isExpirationVerified: (expectedDate: string) => boolean
   onPublished: () => void
 }
 
 export default function useOfertaSubmission({
   getValues,
   getValidationContext,
-  getPublicationImages,
+  isExpirationVerified,
   onPublished,
 }: OfertaSubmissionOptions) {
   const { status, statusMessage, saving, clearStatus, showError, publishOferta } = usePublicarOferta()
@@ -31,13 +30,12 @@ export default function useOfertaSubmission({
       return
     }
 
-    const images = getPublicationImages(result.expirationDate)
-    if (!images || !sameCalendarDate(images.expirationDate, result.expirationDate)) {
-      showError('Selecciona y valida las imágenes del alimento y de su vencimiento.')
+    if (!isExpirationVerified(result.payload.fecha_vencimiento ?? '')) {
+      showError('Sube una foto de la etiqueta y verifica que la fecha de vencimiento coincida.')
       return
     }
 
-    await publishOferta(result.payload, images, onPublished)
+    await publishOferta(result.payload, onPublished)
   }
 
   return {

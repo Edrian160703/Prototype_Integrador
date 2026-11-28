@@ -26,7 +26,6 @@ function renderPanel(
   props: {
     onStatusChange?: (id: string, status: EstadoReserva) => Promise<void>
     onDelete?: (id: string) => Promise<void>
-    onReservationsChange?: (reservations: ReservaDocument[]) => void
   } = {},
 ) {
   return render(
@@ -34,7 +33,6 @@ function renderPanel(
       initialReservations={initialReservations}
       onStatusChange={props.onStatusChange ?? vi.fn().mockResolvedValue(undefined)}
       onDelete={props.onDelete ?? vi.fn().mockResolvedValue(undefined)}
-      onReservationsChange={props.onReservationsChange}
       {...props}
     />,
   )
@@ -81,8 +79,7 @@ describe('ReservationsPanel', () => {
 
   it('confirms a reservation without representing it as inventory returned', async () => {
     const onStatusChange = vi.fn().mockResolvedValue(undefined)
-    const onReservationsChange = vi.fn()
-    renderPanel([reservation('r-1')], { onStatusChange, onReservationsChange })
+    renderPanel([reservation('r-1')], { onStatusChange })
 
     fireEvent.click(screen.getByRole('button', { name: 'Confirmar reserva r-1' }))
     expect(screen.getByRole('dialog').textContent).toContain('continuará reservado')
@@ -90,9 +87,6 @@ describe('ReservationsPanel', () => {
 
     await waitFor(() => expect(onStatusChange).toHaveBeenCalledWith('r-1', 'confirmada'))
     expect(screen.getByText('Confirmada', { selector: '.status-badge' })).toBeTruthy()
-    expect(onReservationsChange).toHaveBeenCalledWith([
-      reservation('r-1', 'confirmada'),
-    ])
   })
 
   it('reports failed status changes and keeps the reservation unchanged', async () => {
@@ -110,8 +104,7 @@ describe('ReservationsPanel', () => {
 
   it('deletes a reservation only after confirmation', async () => {
     const onDelete = vi.fn().mockResolvedValue(undefined)
-    const onReservationsChange = vi.fn()
-    renderPanel([reservation('r-1')], { onDelete, onReservationsChange })
+    renderPanel([reservation('r-1')], { onDelete })
 
     fireEvent.click(screen.getByRole('button', { name: 'Eliminar reserva r-1' }))
     expect(screen.getByRole('dialog').textContent).toContain('inventario')
@@ -119,7 +112,6 @@ describe('ReservationsPanel', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Eliminar' }))
 
     await waitFor(() => expect(onDelete).toHaveBeenCalledWith('r-1'))
-    expect(onReservationsChange).toHaveBeenCalledWith([])
     expect(screen.getByText('No hay reservas que coincidan con los filtros.')).toBeTruthy()
   })
 })

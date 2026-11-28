@@ -867,7 +867,7 @@ img {
 
 /* ---------- como funciona ---------- */
 .dark-banner {
-  background: var(--dark-banner-background, var(--green-dark));
+  background: var(--green-dark);
   color: #fff;
   text-align: center;
   padding: 60px 20px;
@@ -2393,10 +2393,6 @@ html[data-theme="dark"] .impact-hero,
 html[data-theme="dark"] .business-hero,
 html[data-theme="dark"] .testimonials {
   background: var(--cream);
-}
-
-html[data-theme="dark"] .dark-banner {
-  --dark-banner-background: #153d31;
 }
 
 html[data-theme="dark"] .hero-art-circle {

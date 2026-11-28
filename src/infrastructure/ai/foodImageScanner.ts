@@ -173,6 +173,6 @@ async function downscaleImage(image: Blob, maxSide = 1024): Promise<Blob> {
 }
 
 export function rejectionMessage(result: FoodScanResult): string {
-  void result
-  return 'La imagen principal debe mostrar claramente un alimento.'
+  const detail = result.label ? ` Detectamos: ${result.label}.` : ''
+  return `Solo se aceptan imágenes de productos alimenticios.${detail}`
 }

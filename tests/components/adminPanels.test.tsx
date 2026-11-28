@@ -6,10 +6,7 @@ import AccountsPanel, {
 import ProductsPanel from "../../src/components/admin/ProductsPanel";
 import type { ProductoAdminItem } from "../../src/types/productoAdmin";
 
-afterEach(() => {
-  cleanup();
-  vi.unstubAllGlobals();
-});
+afterEach(cleanup);
 
 const accounts: ManagedAccount[] = [
   {
@@ -216,45 +213,17 @@ describe("panel de productos", () => {
     expect(screen.getByText("No hay productos que coincidan con los filtros.")).toBeTruthy();
   });
 
-  it("archiva el producto únicamente después de confirmar", async () => {
-    const onArchive = vi.fn().mockResolvedValue(undefined);
+  it("no ofrece eliminar productos desde el panel (solo activar o pausar)", () => {
     render(
       <ProductsPanel
         initialProducts={[products[0]]}
-        onDelete={onArchive}
+        onDelete={vi.fn()}
         onStatusChange={vi.fn()}
       />,
     );
 
-    fireEvent.click(screen.getByTitle("Archivar producto"));
-    expect(screen.getByRole("dialog").textContent).toContain("Pan integral");
-    expect(screen.getByRole("dialog").textContent).toContain("historial");
-    expect(onArchive).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByText("Confirmar"));
-
-    await waitFor(() => expect(onArchive).toHaveBeenCalledWith("product-1"));
-    expect(screen.getByText("No hay productos que coincidan con los filtros.")).toBeTruthy();
-    expect(
-      Array.from(document.querySelectorAll(".stat-value")).map((node) => node.textContent),
-    ).toEqual(["0", "0", "0", "0"]);
-  });
-
-  it("cancela la confirmación de archivado sin retirar el producto", () => {
-    const onArchive = vi.fn().mockResolvedValue(undefined);
-    render(
-      <ProductsPanel
-        initialProducts={[products[0]]}
-        onDelete={onArchive}
-        onStatusChange={vi.fn()}
-      />,
-    );
-
-    fireEvent.click(screen.getByTitle("Archivar producto"));
-    fireEvent.click(screen.getByText("Cancelar"));
-
-    expect(screen.queryByRole("dialog")).toBeNull();
-    expect(onArchive).not.toHaveBeenCalled();
-    expect(screen.getByText("Pan integral")).toBeTruthy();
+    expect(screen.queryByTitle("Eliminar producto")).toBeNull();
+    expect(screen.getByTitle("Pausar producto")).toBeTruthy();
   });
 
   it("filtra por fecha de creación del producto", () => {
@@ -275,43 +244,5 @@ describe("panel de productos", () => {
     expect(screen.getByText("Pan integral")).toBeTruthy();
     expect(screen.queryByText("Leche fresca")).toBeNull();
     vi.useRealTimers();
-  });
-
-  it("presenta error administrativo sin archivar optimistamente el producto", async () => {
-    const onArchive = vi.fn().mockRejectedValue(new Error("permission denied"));
-    render(<ProductsPanel initialProducts={[products[0]]} onDelete={onArchive} />);
-
-    fireEvent.click(screen.getByTitle("Archivar producto"));
-    fireEvent.click(screen.getByText("Confirmar"));
-
-    expect(await screen.findByRole("alert")).toBeTruthy();
-    expect(screen.getByText("Pan integral")).toBeTruthy();
-  });
-
-  it("muestra la foto y fecha privada de vencimiento al abrir el detalle ADMIN", async () => {
-    const image = new Blob(["evidence"], { type: "image/png" });
-    const onLoadExpirationEvidence = vi.fn().mockResolvedValue({
-      expirationDate: "2027-05-09",
-      image,
-    });
-    vi.stubGlobal("URL", {
-      createObjectURL: vi.fn().mockReturnValue("blob:admin-evidence"),
-      revokeObjectURL: vi.fn(),
-    });
-    render(
-      <ProductsPanel
-        initialProducts={[products[0]]}
-        onLoadExpirationEvidence={onLoadExpirationEvidence}
-      />,
-    );
-
-    fireEvent.click(screen.getByLabelText("Ver vencimiento de Pan integral"));
-
-    expect(await screen.findByText("Fecha de vencimiento reconocida por IA:")).toBeTruthy();
-    expect(screen.getByText("2027-05-09")).toBeTruthy();
-    expect(screen.getByRole("img", { name: "Evidencia de vencimiento de Pan integral" })
-      .getAttribute("src")).toBe("blob:admin-evidence");
-    expect(onLoadExpirationEvidence).toHaveBeenCalledWith("product-1");
-    fireEvent.click(screen.getByLabelText("Cerrar evidencia"));
   });
 });

@@ -3,13 +3,12 @@ import useOfertaImage from './useOfertaImage'
 import useExpirationEvidenceImage from './useExpirationEvidenceImage'
 import useOfertaSchedule from './useOfertaSchedule'
 import useOfertaSubmission from './useOfertaSubmission'
-import { DESCRIPCION_MAX } from '../utils/ofertaForm'
+import { DESCRIPCION_MAX, getPriceWarnings } from '../utils/ofertaForm'
 import { calculateOfertaDiscount } from '../utils/ofertaDiscount'
 import type {
   OfertaFormValidationContext,
   OfertaFormValues,
 } from '../utils/ofertaFormTypes'
-import type { OfertaPublicationImages } from '../types/oferta'
 
 const INITIAL_VALUES: OfertaFormValues = {
   nombre_producto: '',
@@ -49,7 +48,6 @@ export default function usePublicarOfertaForm() {
     imageError,
     urlInput,
     scanning: imageScanning,
-    selectedImage: foodImage,
     fileInputRef,
     handleFileChange,
     handleUrlChange,
@@ -81,26 +79,17 @@ export default function usePublicarOfertaForm() {
   const submission = useOfertaSubmission({
     getValues: () => form,
     getValidationContext,
-    getPublicationImages,
+    isExpirationVerified: (expectedDate) =>
+      expirationEvidence.isValidated && expirationEvidence.recognizedDate === expectedDate,
     onPublished: resetForm,
   })
 
-  function getPublicationImages(expectedDate: string): OfertaPublicationImages | null {
-    if (
-      !foodImage ||
-      !expirationEvidence.image ||
-      !expirationEvidence.isValidated ||
-      form.fecha_vencimiento !== expectedDate ||
-      !expirationEvidence.recognizedDate
-    ) {
-      return null
-    }
-
-    return {
-      food: foodImage,
-      expirationEvidence: expirationEvidence.image,
-      expirationDate: expirationEvidence.recognizedDate,
-    }
+  const [ofertaTouched, setOfertaTouched] = useState(false)
+  const priceWarnings = getPriceWarnings(form.precio_original, form.precio_oferta, ofertaTouched)
+  const errors = {
+    ...submission.errors,
+    precio_original: submission.errors.precio_original ?? priceWarnings.precio_original,
+    precio_oferta: submission.errors.precio_oferta ?? priceWarnings.precio_oferta,
   }
 
   const descripcionRestante = DESCRIPCION_MAX - form.descripcion.length
@@ -124,6 +113,7 @@ export default function usePublicarOfertaForm() {
 
   function resetForm() {
     setForm(INITIAL_VALUES)
+    setOfertaTouched(false)
     resetSchedule()
     resetImage()
     expirationEvidence.removeImage()
@@ -139,22 +129,21 @@ export default function usePublicarOfertaForm() {
     fechaMes,
     fechaAnio,
     fechaHora,
-    errors: submission.errors,
+    errors,
+    markOfertaTouched: () => setOfertaTouched(true),
     imageMode,
     imagePreview,
-    foodImageSelected: Boolean(foodImage),
     imageError,
     urlInput,
     imageScanning,
     expirationImagePreview: expirationEvidence.preview,
     expirationImageError: expirationEvidence.message,
-    expirationImageState: expirationEvidence.state,
     expirationImageAnalyzing: expirationEvidence.isAnalyzing,
     expirationImageValidated: expirationEvidence.isValidated,
     expirationImageInputRef: expirationEvidence.inputRef,
     fileInputRef,
     descripcionRestante,
-    descuentoValido,
+    descuentoValido: descuentoValido && !priceWarnings.precio_original && !priceWarnings.precio_oferta,
     porcentajeDescuento,
     status: submission.status,
     statusMessage: submission.statusMessage,

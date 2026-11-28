@@ -5,22 +5,6 @@ export interface CreateOfertaParams {
   payload: OfertaPayload
 }
 
-export interface OfertaPublicationImages {
-  food: Blob
-  expirationEvidence: Blob
-  expirationDate: string
-}
-
-export interface CreateOfertaPublicationParams extends CreateOfertaParams {
-  images: OfertaPublicationImages
-}
-
-export interface ProductExpirationEvidenceMetadata {
-  imagePath: string
-  imageId: string
-  expirationDate: string
-}
-
 export interface OwnedOferta {
   id: string
   data: OfertaDocument
@@ -43,6 +27,8 @@ export interface OfertaPayload {
   estado: 'disponible'
   fecha_limite: string
   imagen_url: string
+  /** Fecha de vencimiento del producto (YYYY-MM-DD), verificada con IA contra la foto de la etiqueta. */
+  fecha_vencimiento?: string
 }
 
 export interface OfertaDocument {
@@ -58,4 +44,5 @@ export interface OfertaDocument {
   estado: string
   fecha_limite: Date
   imagen_url: string | null
+  fecha_vencimiento?: string
 }

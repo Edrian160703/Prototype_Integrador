@@ -7,6 +7,9 @@ export const NOMBRE_MAX = 150
 export const DESCRIPCION_MAX = 255
 export const HORARIO_MAX = 100
 export const IMAGEN_URL_MAX = 255
+export const PRECIO_ORIGINAL_MAX = 100
+export const PRECIO_OFERTA_MIN = 5
+export const PRECIO_OFERTA_MAX = 50
 
 function isValidInteger(value: string): boolean {
   return /^\d+$/.test(value.trim())
@@ -38,12 +41,19 @@ export function validateOfertaForm(
     nextErrors.precio_original = 'Ingresa el precio original.'
   } else if (!isValidDecimal(values.precio_original) || Number(values.precio_original) <= 0) {
     nextErrors.precio_original = 'Ingresa un precio válido (ej. 25.90).'
+  } else if (Number(values.precio_original) > PRECIO_ORIGINAL_MAX) {
+    nextErrors.precio_original = `El precio original no puede superar S/ ${PRECIO_ORIGINAL_MAX}.`
   }
 
   if (!values.precio_oferta.trim()) {
     nextErrors.precio_oferta = 'Ingresa el precio de oferta.'
   } else if (!isValidDecimal(values.precio_oferta) || Number(values.precio_oferta) <= 0) {
     nextErrors.precio_oferta = 'Ingresa un precio válido (ej. 12.90).'
+  } else if (
+    Number(values.precio_oferta) < PRECIO_OFERTA_MIN ||
+    Number(values.precio_oferta) > PRECIO_OFERTA_MAX
+  ) {
+    nextErrors.precio_oferta = `El precio de oferta debe estar entre S/ ${PRECIO_OFERTA_MIN} y S/ ${PRECIO_OFERTA_MAX}.`
   } else if (
     isValidDecimal(values.precio_original) &&
     Number(values.precio_oferta) >= Number(values.precio_original)
@@ -84,4 +94,32 @@ export function validateOfertaForm(
   }
 
   return nextErrors
+}
+
+/**
+ * Avisos inmediatos mientras se escribe, sin esperar a "Publicar".
+ * El mínimo del precio de oferta solo se avisa al salir del campo para no molestar a mitad de escritura.
+ */
+export function getPriceWarnings(
+  precioOriginal: string,
+  precioOferta: string,
+  ofertaTouched: boolean,
+): Pick<FieldErrors, 'precio_original' | 'precio_oferta'> {
+  const warnings: Pick<FieldErrors, 'precio_original' | 'precio_oferta'> = {}
+  const original = precioOriginal.trim() && isValidDecimal(precioOriginal) ? Number(precioOriginal) : null
+  const oferta = precioOferta.trim() && isValidDecimal(precioOferta) ? Number(precioOferta) : null
+
+  if (original !== null && original > PRECIO_ORIGINAL_MAX) {
+    warnings.precio_original = `El precio original no puede superar S/ ${PRECIO_ORIGINAL_MAX}.`
+  }
+
+  if (oferta !== null) {
+    if (oferta > PRECIO_OFERTA_MAX || (ofertaTouched && oferta < PRECIO_OFERTA_MIN)) {
+      warnings.precio_oferta = `El precio de oferta debe estar entre S/ ${PRECIO_OFERTA_MIN} y S/ ${PRECIO_OFERTA_MAX}.`
+    } else if (ofertaTouched && original !== null && oferta >= original) {
+      warnings.precio_oferta = 'Debe ser menor al precio original.'
+    }
+  }
+
+  return warnings
 }

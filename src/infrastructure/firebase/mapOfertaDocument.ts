@@ -15,5 +15,6 @@ export function mapOfertaDocument(data: Record<string, unknown>): OfertaDocument
     estado: String(data.estado ?? ''),
     fecha_limite: toDate(data.fecha_limite),
     imagen_url: typeof data.imagen_url === 'string' ? data.imagen_url : null,
+    ...(typeof data.fecha_vencimiento === 'string' ? { fecha_vencimiento: data.fecha_vencimiento } : {}),
   }
 }

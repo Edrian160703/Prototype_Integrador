@@ -46,47 +46,61 @@ const context: OfertaFormValidationContext = {
   ahoraLocal: '2029-01-01T00:00',
 }
 
-describe('useOfertaSubmission image gate', () => {
+const submitEvent = { preventDefault: vi.fn() } as unknown as FormEvent<HTMLFormElement>
+
+describe('useOfertaSubmission expiration gate', () => {
   afterEach(() => {
     cleanup()
     vi.clearAllMocks()
   })
 
-  it('does not start publication or storage upload when evidence validation is missing', async () => {
+  it('no publica si la foto de vencimiento no fue verificada', async () => {
+    const isExpirationVerified = vi.fn().mockReturnValue(false)
     const { result } = renderHook(() => useOfertaSubmission({
       getValues: () => values,
       getValidationContext: () => context,
-      getPublicationImages: () => null,
+      isExpirationVerified,
       onPublished: vi.fn(),
     }))
 
-    await act(() => result.current.handleSubmit({
-      preventDefault: vi.fn(),
-    } as unknown as FormEvent<HTMLFormElement>))
+    await act(() => result.current.handleSubmit(submitEvent))
 
+    expect(isExpirationVerified).toHaveBeenCalledWith('2030-04-10')
     expect(mocks.publishOferta).not.toHaveBeenCalled()
     expect(mocks.showError).toHaveBeenCalledWith(
-      'Selecciona y valida las imágenes del alimento y de su vencimiento.',
+      'Sube una foto de la etiqueta y verifica que la fecha de vencimiento coincida.',
     )
   })
 
-  it('does not start publication if the validated image date differs from the submitted form date', async () => {
+  it('publica con la fecha de vencimiento cuando la foto fue verificada', async () => {
+    const onPublished = vi.fn()
     const { result } = renderHook(() => useOfertaSubmission({
       getValues: () => values,
       getValidationContext: () => context,
-      getPublicationImages: () => ({
-        food: new Blob(['food']),
-        expirationEvidence: new Blob(['label']),
-        expirationDate: '2030-04-09',
-      }),
+      isExpirationVerified: () => true,
+      onPublished,
+    }))
+
+    await act(() => result.current.handleSubmit(submitEvent))
+
+    expect(mocks.showError).not.toHaveBeenCalled()
+    expect(mocks.publishOferta).toHaveBeenCalledWith(
+      expect.objectContaining({ fecha_vencimiento: '2030-04-10', precio_oferta: 8 }),
+      onPublished,
+    )
+  })
+
+  it('no publica si el formulario tiene errores, aunque la foto esté verificada', async () => {
+    const { result } = renderHook(() => useOfertaSubmission({
+      getValues: () => ({ ...values, precio_oferta: '4' }),
+      getValidationContext: () => context,
+      isExpirationVerified: () => true,
       onPublished: vi.fn(),
     }))
 
-    await act(() => result.current.handleSubmit({
-      preventDefault: vi.fn(),
-    } as unknown as FormEvent<HTMLFormElement>))
+    await act(() => result.current.handleSubmit(submitEvent))
 
     expect(mocks.publishOferta).not.toHaveBeenCalled()
-    expect(mocks.showError).toHaveBeenCalled()
+    expect(result.current.errors.precio_oferta).toBeTruthy()
   })
 })
