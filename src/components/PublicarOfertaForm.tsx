@@ -51,6 +51,15 @@ export default function PublicarOfertaForm() {
     handleSubmit,
   } = usePublicarOfertaForm()
 
+  // Todo es obligatorio: foto del producto (verificada por IA), fecha de vencimiento y foto de la
+  // etiqueta que coincida con esa fecha.
+  const missingRequirements = [
+    !form.imagen_url && 'foto del producto verificada por IA',
+    !form.fecha_vencimiento && 'fecha de vencimiento',
+    !expirationImageValidated && 'foto de la etiqueta que coincida con la fecha',
+  ].filter(Boolean) as string[]
+  const canPublish = !imageScanning && !expirationImageAnalyzing && missingRequirements.length === 0
+
   return (
     <form className="oferta-form" onSubmit={handleSubmit} noValidate>
       {/* ---------- Datos del producto ---------- */}
@@ -414,6 +423,9 @@ export default function PublicarOfertaForm() {
           </span>
         )}
         {imageError && <span className="field-error">{imageError}</span>}
+        {imageMode === 'upload' && errors.imagen_url && !imageError && (
+          <span className="field-error">{errors.imagen_url}</span>
+        )}
 
         {imagePreview && (
           <div className="oferta-image-preview">
@@ -424,6 +436,11 @@ export default function PublicarOfertaForm() {
       </section>
 
       <div className="profile-actions oferta-actions">
+        {missingRequirements.length > 0 && (
+          <p className="field-hint" role="status" aria-live="polite">
+            Para publicar falta: {missingRequirements.join(', ')}.
+          </p>
+        )}
         <p
           className={`profile-status${status === 'error' ? ' is-error' : status === 'saved' ? ' is-saved' : ''}`}
           role="status"
@@ -435,7 +452,7 @@ export default function PublicarOfertaForm() {
           <button type="button" className="btn btn-outline" onClick={resetForm} disabled={saving}>
             Limpiar formulario
           </button>
-          <button type="submit" className="btn btn-primary btn-publish" disabled={saving || imageScanning || expirationImageAnalyzing || !expirationImageValidated}>
+          <button type="submit" className="btn btn-primary btn-publish" disabled={saving || !canPublish}>
             {saving ? 'Publicando...' : 'Publicar oferta'}
           </button>
         </div>

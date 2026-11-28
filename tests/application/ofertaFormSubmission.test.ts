@@ -17,7 +17,7 @@ const values: OfertaFormValues = {
   horario_recojo: ' 17:00 - 19:00 hs ',
   fecha_limite: '2027-04-08T18:00',
   fecha_vencimiento: '2027-06-01',
-  imagen_url: '',
+  imagen_url: 'data:image/png;base64,abc',
 }
 
 const validationContext: OfertaFormValidationContext = {
@@ -68,6 +68,12 @@ describe('oferta form submission', () => {
     expect(offerTooLow).toMatchObject({ valid: false, errors: { precio_oferta: expect.any(String) } })
     expect(offerTooHigh).toMatchObject({ valid: false, errors: { precio_oferta: expect.any(String) } })
     expect(limits.valid).toBe(true)
+  })
+
+  it('requires the product image verified by AI', () => {
+    const result = prepareOfertaSubmission({ ...values, imagen_url: '' }, validationContext)
+
+    expect(result).toMatchObject({ valid: false, errors: { imagen_url: expect.any(String) } })
   })
 
   it('requires a valid expiration date', () => {

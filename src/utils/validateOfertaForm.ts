@@ -75,7 +75,9 @@ export function validateOfertaForm(
     nextErrors.horario_recojo = `Máximo ${HORARIO_MAX} caracteres.`
   }
 
-  if (context.imageMode === 'url' && values.imagen_url.length > IMAGEN_URL_MAX) {
+  if (!values.imagen_url.trim()) {
+    nextErrors.imagen_url = 'Sube la foto del producto y espera a que la IA la verifique.'
+  } else if (context.imageMode === 'url' && values.imagen_url.length > IMAGEN_URL_MAX) {
     nextErrors.imagen_url = `La URL no debe superar los ${IMAGEN_URL_MAX} caracteres.`
   }
 
