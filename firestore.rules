@@ -288,7 +288,10 @@ service cloud.firestore {
         && data.horario_recojo is string
         && data.fecha_limite is timestamp
         && data.fecha_limite > request.time
-        && (data.imagen_url == null || data.imagen_url is string);
+        && (data.imagen_url == null || data.imagen_url is string)
+        && (data.get('fecha_vencimiento', null) == null
+          || (data.get('fecha_vencimiento', null) is string
+            && data.get('fecha_vencimiento', null).matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')));
     }
 
     function validReservationCancelUpdate(reservationId) {
@@ -407,6 +410,9 @@ service cloud.firestore {
         && request.resource.data.estado == 'disponible'
         && validStock(request.resource.data.cantidad_disponible)
         && validOfferFields(request.resource.data)
+        && request.resource.data.precio_original <= 100
+        && request.resource.data.precio_oferta >= 5
+        && request.resource.data.precio_oferta <= 50
         && getAfter(ledgerPath(request.resource.data.last_inventory_operation_id)).data.tipo == 'oferta_vinculada'
         && getAfter(ledgerPath(request.resource.data.last_inventory_operation_id)).data.id_operacion
           == request.resource.data.last_inventory_operation_id

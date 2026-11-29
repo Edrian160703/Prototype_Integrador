@@ -33,6 +33,8 @@ export interface OfertaPayload {
   estado: "disponible";
   fecha_limite: string;
   imagen_url: string;
+  /** Fecha de vencimiento del producto (YYYY-MM-DD), verificada con IA contra la foto de la etiqueta. */
+  fecha_vencimiento?: string;
   imagen_verificacion_url?: string;
 }
 
@@ -46,9 +48,10 @@ export interface OfertaDocument {
   precio_oferta: number;
   cantidad_disponible: number;
   horario_recojo: string;
-  estado: OfertaEstado;
+  estado: string;
   fecha_limite: Date;
-  createdAt?: Date;
   imagen_url: string | null;
+  fecha_vencimiento?: string;
   imagen_verificacion_url?: string | null;
+  createdAt?: Date;
 }

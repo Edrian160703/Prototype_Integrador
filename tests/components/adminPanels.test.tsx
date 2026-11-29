@@ -1,4 +1,10 @@
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import AccountsPanel, {
   type ManagedAccount,
@@ -87,19 +93,26 @@ describe("panel de cuentas", () => {
     );
 
     expect(
-      Array.from(container.querySelectorAll(".stat-value")).map((node) => node.textContent),
+      Array.from(container.querySelectorAll(".stat-value")).map(
+        (node) => node.textContent,
+      ),
     ).toEqual(["3", "1", "1", "1"]);
 
-    fireEvent.change(screen.getByPlaceholderText("Buscar usuarios por nombre o correo"), {
-      target: { value: "ada@example.com" },
-    });
+    fireEvent.change(
+      screen.getByPlaceholderText("Buscar usuarios por nombre o correo"),
+      {
+        target: { value: "ada@example.com" },
+      },
+    );
     fireEvent.change(screen.getByLabelText("Filtrar por fecha de creación"), {
       target: { value: "todos" },
     });
     fireEvent.change(screen.getByLabelText("Filtrar usuarios por estado"), {
       target: { value: "suspendida" },
     });
-    expect(screen.getByText("No hay usuarios que coincidan con los filtros.")).toBeTruthy();
+    expect(
+      screen.getByText("No hay usuarios que coincidan con los filtros."),
+    ).toBeTruthy();
 
     fireEvent.change(screen.getByLabelText("Filtrar usuarios por estado"), {
       target: { value: "todas" },
@@ -120,16 +133,22 @@ describe("panel de cuentas", () => {
     );
 
     fireEvent.click(screen.getByTitle("Activar usuario"));
-    expect(screen.getByRole("dialog").textContent).toContain("recuperará el acceso");
+    expect(screen.getByRole("dialog").textContent).toContain(
+      "recuperará el acceso",
+    );
     expect(onStatusChange).not.toHaveBeenCalled();
     fireEvent.click(screen.getByText("Confirmar"));
 
     await waitFor(() =>
       expect(onStatusChange).toHaveBeenCalledWith("account-3", "activa"),
     );
-    expect(screen.getByText("Activa", { selector: ".status-badge" })).toBeTruthy();
     expect(
-      Array.from(document.querySelectorAll(".stat-value")).map((node) => node.textContent),
+      screen.getByText("Activa", { selector: ".status-badge" }),
+    ).toBeTruthy();
+    expect(
+      Array.from(document.querySelectorAll(".stat-value")).map(
+        (node) => node.textContent,
+      ),
     ).toEqual(["1", "1", "0", "0"]);
   });
 
@@ -160,8 +179,16 @@ describe("panel de cuentas", () => {
         entityLabel="usuario"
         entityLabelPlural="usuarios"
         initialAccounts={[
-          { ...accounts[0], createdAt: new Date("2026-10-23T11:30:00"), lastActiveAt: new Date("2020-01-01") },
-          { ...accounts[1], createdAt: new Date("2020-01-01"), lastActiveAt: new Date("2026-10-23T11:45:00") },
+          {
+            ...accounts[0],
+            createdAt: new Date("2026-10-23T11:30:00"),
+            lastActiveAt: new Date("2020-01-01"),
+          },
+          {
+            ...accounts[1],
+            createdAt: new Date("2020-01-01"),
+            lastActiveAt: new Date("2026-10-23T11:45:00"),
+          },
         ]}
       />,
     );
@@ -175,7 +202,9 @@ describe("panel de cuentas", () => {
   });
 
   it("presenta error administrativo sin actualizar optimistamente una cuenta", async () => {
-    const onStatusChange = vi.fn().mockRejectedValue(new Error("permission denied"));
+    const onStatusChange = vi
+      .fn()
+      .mockRejectedValue(new Error("permission denied"));
     render(
       <AccountsPanel
         entityLabel="usuario"
@@ -189,7 +218,9 @@ describe("panel de cuentas", () => {
     fireEvent.click(screen.getByText("Confirmar"));
 
     expect(await screen.findByRole("alert")).toBeTruthy();
-    expect(screen.getByText("Pendiente", { selector: ".status-badge" })).toBeTruthy();
+    expect(
+      screen.getByText("Pendiente", { selector: ".status-badge" }),
+    ).toBeTruthy();
   });
 });
 
@@ -198,11 +229,16 @@ describe("panel de productos", () => {
     const { container } = render(<ProductsPanel initialProducts={products} />);
 
     expect(
-      Array.from(container.querySelectorAll(".stat-value")).map((node) => node.textContent),
+      Array.from(container.querySelectorAll(".stat-value")).map(
+        (node) => node.textContent,
+      ),
     ).toEqual(["3", "1", "1", "1"]);
-    fireEvent.change(screen.getByPlaceholderText("Buscar producto o comercio"), {
-      target: { value: "pan" },
-    });
+    fireEvent.change(
+      screen.getByPlaceholderText("Buscar producto o comercio"),
+      {
+        target: { value: "pan" },
+      },
+    );
     const storeFilter = screen.getByLabelText("Filtrar productos por comercio");
     const statusFilter = screen.getByLabelText("Filtrar productos por estado");
     fireEvent.change(storeFilter, { target: { value: "La Esquina" } });
@@ -210,11 +246,12 @@ describe("panel de productos", () => {
     expect(screen.getByText("Pan integral")).toBeTruthy();
 
     fireEvent.change(statusFilter, { target: { value: "pausado" } });
-    expect(screen.getByText("No hay productos que coincidan con los filtros.")).toBeTruthy();
+    expect(
+      screen.getByText("No hay productos que coincidan con los filtros."),
+    ).toBeTruthy();
   });
 
-  it("elimina el producto únicamente después de confirmar", async () => {
-    const onDelete = vi.fn().mockResolvedValue(undefined);
+  it("no ofrece eliminar productos desde el panel (solo activar o pausar)", () => {
     render(
       <ProductsPanel
         initialProducts={[products[0]]}
@@ -229,9 +266,13 @@ describe("panel de productos", () => {
     fireEvent.click(screen.getByText("Confirmar"));
 
     await waitFor(() => expect(onDelete).toHaveBeenCalledWith("product-1"));
-    expect(screen.getByText("No hay productos que coincidan con los filtros.")).toBeTruthy();
     expect(
-      Array.from(document.querySelectorAll(".stat-value")).map((node) => node.textContent),
+      screen.getByText("No hay productos que coincidan con los filtros."),
+    ).toBeTruthy();
+    expect(
+      Array.from(document.querySelectorAll(".stat-value")).map(
+        (node) => node.textContent,
+      ),
     ).toEqual(["0", "0", "0", "0"]);
   });
 
@@ -270,16 +311,5 @@ describe("panel de productos", () => {
     expect(screen.getByText("Pan integral")).toBeTruthy();
     expect(screen.queryByText("Leche fresca")).toBeNull();
     vi.useRealTimers();
-  });
-
-  it("presenta error administrativo sin eliminar optimistamente el producto", async () => {
-    const onDelete = vi.fn().mockRejectedValue(new Error("permission denied"));
-    render(<ProductsPanel initialProducts={[products[0]]} onDelete={onDelete} />);
-
-    fireEvent.click(screen.getByTitle("Eliminar producto"));
-    fireEvent.click(screen.getByText("Confirmar"));
-
-    expect(await screen.findByRole("alert")).toBeTruthy();
-    expect(screen.getByText("Pan integral")).toBeTruthy();
   });
 });

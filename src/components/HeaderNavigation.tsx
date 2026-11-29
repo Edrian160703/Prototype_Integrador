@@ -1,6 +1,6 @@
 import { Link, NavLink } from "react-router-dom";
 import { useAuthSession, useUserProfile } from "../context/AuthContext";
-import logo from "../assets/images/logo_thin.png";
+import logo from "../assets/images/logo_thin_transparent.png";
 
 const LINKS = [
   { to: "/", label: "Inicio", end: true },

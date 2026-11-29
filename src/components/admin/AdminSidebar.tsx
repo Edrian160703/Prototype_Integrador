@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import logo from "../../assets/images/logo_thin.png";
 
 export const SIDEBAR_ITEMS: AdminSidebarItem[] = [
@@ -184,9 +185,10 @@ export default function AdminSidebar({
         className={`admin-sidebar`}
         aria-label="Navegación del panel administrativo"
       >
-        <div className="logo">
+        <Link className="logo" to={"/"}>
           <img src={logo} />
-        </div>
+        </Link>
+        
 
         {SIDEBAR_ITEMS.map((item) => {
           const isActive = activeItem === item.key;

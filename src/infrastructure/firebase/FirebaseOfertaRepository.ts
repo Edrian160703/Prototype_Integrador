@@ -21,6 +21,7 @@ import type {
 import type { IdGenerator } from '../../ports/idGenerator'
 import type { OfertaDocument, OfertaPayload } from '../../types/oferta'
 import { createCryptoIdGenerator } from '../cryptoIdGenerator'
+import { isValidDateOnly } from '../../utils/dateOnly'
 import { mapOfertaDocument } from './mapOfertaDocument'
 import {
   assertPositiveQuantity,
@@ -60,6 +61,9 @@ export class FirebaseOfertaRepository implements
   async create(uid: string, payload: OfertaPayload, productId: string, offerId = productId): Promise<string> {
     const expiry = validateOfferPayload(payload)
     assertPositiveQuantity(payload.cantidad_disponible)
+    if (payload.fecha_vencimiento !== undefined && !isValidDateOnly(payload.fecha_vencimiento)) {
+      throw new Error('La fecha de vencimiento no es válida.')
+    }
     const offerRef = doc(collection(this.db, 'ofertas'), offerId)
     const productRef = doc(collection(this.db, 'productos'), productId)
 
@@ -93,6 +97,7 @@ export class FirebaseOfertaRepository implements
       })
       transaction.set(offerRef, {
         ...offerFields(payload, expiry),
+        ...(payload.fecha_vencimiento ? { fecha_vencimiento: payload.fecha_vencimiento } : {}),
         estado: 'disponible',
         id_producto: productId,
         id_comercio: product.id_comercio,
