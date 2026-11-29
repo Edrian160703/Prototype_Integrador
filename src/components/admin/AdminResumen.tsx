@@ -5,7 +5,11 @@ import { ProductoAdminItem } from "../../types/productoAdmin";
 import { ReservaDocument } from "../../application/reservas";
 import { OfertaConComercio } from "../../application/contracts";
 
-export default function AdminResumen() {
+export default function AdminResumen({
+  title = "Resumen",
+}: {
+  title?: string;
+}) {
   const { users, stores, products, reservations, offers } = useAdminDashboard();
 
   const [snapshot, setSnapshot] = useState<{
@@ -28,6 +32,7 @@ export default function AdminResumen() {
 
   return (
     <>
+      <h1 className="admin-title">{title}</h1>
       <div className="admin-stats">
         <div className="stat-card stat-card-consumer">
           <span className="stat-icon" aria-hidden="true">

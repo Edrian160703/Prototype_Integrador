@@ -2,7 +2,6 @@ import { lazy, Suspense, useLayoutEffect, useState } from "react";
 import { Routes, Route, Navigate, useLocation } from "react-router-dom";
 import Header from "./components/Header";
 import Footer from "./components/Footer";
-import AdminHeader from "./components/admin/AdminHeader";
 import adminGlobalStyles from "./styles/admin/admin-global.css?inline";
 import adminGestionStyles from "./styles/admin/admin-gestion.css?inline";
 import adminResumenStyles from "./styles/admin/admin-resumen.css?inline";
@@ -94,7 +93,6 @@ function AdminShell({ loginOpen, onCloseLogin }: AppProps) {
 
   return (
     <>
-      <AdminHeader />
       <main>
         <Suspense fallback={<div role="status">Cargando página…</div>}>
           <Routes>

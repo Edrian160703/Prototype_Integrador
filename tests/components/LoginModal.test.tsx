@@ -5,15 +5,18 @@ import LoginModal from '../../src/components/LoginModal'
 const authMocks = vi.hoisted(() => ({
   signInWithEmail: vi.fn(),
   loginWithGoogle: vi.fn(),
-  hasAdminClaim: vi.fn(),
+  verifyAdminClaim: vi.fn(),
   navigate: vi.fn(),
   onClose: vi.fn(),
 }))
 
 vi.mock('../../src/context/ApplicationContext', () => ({
-  useAdminClaimQuery: () => ({ hasAdminClaim: authMocks.hasAdminClaim }),
   useEmailSignIn: () => ({ signInWithEmail: authMocks.signInWithEmail }),
   useGoogleSignIn: () => ({ loginWithGoogle: authMocks.loginWithGoogle }),
+}))
+
+vi.mock('../../src/context/AuthContext', () => ({
+  useAuthSession: () => ({ verifyAdminClaim: authMocks.verifyAdminClaim }),
 }))
 
 vi.mock('react-router-dom', async (importOriginal) => {
@@ -35,7 +38,7 @@ beforeEach(() => {
     uid: 'user-1',
     email: 'admin@example.com',
   })
-  authMocks.hasAdminClaim.mockReset()
+  authMocks.verifyAdminClaim.mockReset()
   authMocks.navigate.mockReset()
   authMocks.onClose.mockReset()
 })
@@ -47,8 +50,8 @@ function submitEmailLogin() {
 }
 
 describe('LoginModal admin claim redirect', () => {
-  it('redirects email sign-ins only after a refreshed admin claim is verified', async () => {
-    authMocks.hasAdminClaim.mockResolvedValue(true)
+  it('redirects email sign-ins only after the session admin claim is verified', async () => {
+    authMocks.verifyAdminClaim.mockResolvedValue(true)
     render(<LoginModal onClose={authMocks.onClose} />)
 
     fireEvent.change(screen.getByPlaceholderText('tu@correo.com'), {
@@ -60,24 +63,26 @@ describe('LoginModal admin claim redirect', () => {
     submitEmailLogin()
 
     await waitFor(() => expect(authMocks.navigate).toHaveBeenCalledWith('/admin'))
-    expect(authMocks.hasAdminClaim).toHaveBeenCalledOnce()
+    expect(authMocks.verifyAdminClaim).toHaveBeenCalledOnce()
+    expect(authMocks.verifyAdminClaim).toHaveBeenCalledWith('user-1')
     expect(authMocks.onClose).toHaveBeenCalledOnce()
   })
 
   it('redirects Google sign-ins only when Firebase reports the admin claim', async () => {
-    authMocks.hasAdminClaim.mockResolvedValue(true)
+    authMocks.verifyAdminClaim.mockResolvedValue(true)
     render(<LoginModal onClose={authMocks.onClose} />)
 
     fireEvent.click(screen.getByRole('button', { name: /Continuar con Google/ }))
 
     await waitFor(() => expect(authMocks.navigate).toHaveBeenCalledWith('/admin'))
     expect(authMocks.loginWithGoogle).toHaveBeenCalledOnce()
-    expect(authMocks.hasAdminClaim).toHaveBeenCalledOnce()
+    expect(authMocks.verifyAdminClaim).toHaveBeenCalledOnce()
+    expect(authMocks.verifyAdminClaim).toHaveBeenCalledWith('user-1')
     expect(authMocks.onClose).toHaveBeenCalledOnce()
   })
 
   it('closes normally for a valid non-admin token without redirecting', async () => {
-    authMocks.hasAdminClaim.mockResolvedValue(false)
+    authMocks.verifyAdminClaim.mockResolvedValue(false)
     render(<LoginModal onClose={authMocks.onClose} />)
 
     fireEvent.click(screen.getByRole('button', { name: /Continuar con Google/ }))
@@ -88,8 +93,7 @@ describe('LoginModal admin claim redirect', () => {
 
   it('does not redirect or close after a network failure while refreshing claims', async () => {
     const error = new Error('network unavailable')
-    authMocks.hasAdminClaim.mockRejectedValue(error)
-    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => undefined)
+    authMocks.verifyAdminClaim.mockRejectedValue(error)
     render(<LoginModal onClose={authMocks.onClose} />)
 
     fireEvent.click(screen.getByRole('button', { name: /Continuar con Google/ }))
@@ -98,13 +102,9 @@ describe('LoginModal admin claim redirect', () => {
       .toContain('no pudimos verificar tus permisos')
     expect(authMocks.navigate).not.toHaveBeenCalled()
     expect(authMocks.onClose).not.toHaveBeenCalled()
-    expect(consoleError).toHaveBeenCalledWith(
-      'No se pudieron verificar los permisos tras iniciar sesión.',
-      error,
-    )
   })
 
-  it('does not consult claims or redirect when authentication fails', async () => {
+  it('does not verify claims or redirect when authentication fails', async () => {
     authMocks.signInWithEmail.mockRejectedValue(new Error('invalid credentials'))
     render(<LoginModal onClose={authMocks.onClose} />)
 
@@ -118,7 +118,7 @@ describe('LoginModal admin claim redirect', () => {
 
     expect((await screen.findByRole('alert')).textContent)
       .toContain('Correo o contraseña incorrectos')
-    expect(authMocks.hasAdminClaim).not.toHaveBeenCalled()
+    expect(authMocks.verifyAdminClaim).not.toHaveBeenCalled()
     expect(authMocks.navigate).not.toHaveBeenCalled()
     expect(authMocks.onClose).not.toHaveBeenCalled()
   })

@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import {
   useAdminClaimQuery,
   useAuthStateSubscription,
@@ -12,6 +12,8 @@ interface AuthSessionValue {
   user: AuthIdentity | null
   loading: boolean
   isAdmin: boolean
+  adminClaimLoading: boolean
+  verifyAdminClaim: (uid: string) => Promise<boolean>
 }
 
 interface UserProfileReader {
@@ -36,31 +38,42 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [profile, setProfile] = useState<UserDocument | null>(null)
   const [loading, setLoading] = useState(true)
   const [adminAccess, setAdminAccess] = useState<{ uid: string; authorized: boolean } | null>(null)
+  const activeUid = useRef<string | null>(null)
+  const authSessionVersion = useRef(0)
+  const adminClaimChecks = useRef(new Map<string, Promise<boolean>>())
 
-  useEffect(() => {
-    let active = true
+  const verifyAdminClaim = useCallback((uid: string): Promise<boolean> => {
+    const sessionVersion = authSessionVersion.current
+    let verification = adminClaimChecks.current.get(uid)
 
-    if (!user) {
-      setAdminAccess(null)
-      return () => {
-        active = false
-      }
+    if (!verification) {
+      verification = hasAdminClaim().catch((error: unknown) => {
+        console.error('No se pudieron verificar los permisos administrativos.', error)
+        throw error
+      })
+      adminClaimChecks.current.set(uid, verification)
     }
 
-    const uid = user.uid
-    void hasAdminClaim()
+    return verification
       .then((authorized) => {
-        if (active) setAdminAccess({ uid, authorized })
+        if (
+          activeUid.current === uid &&
+          authSessionVersion.current === sessionVersion
+        ) {
+          setAdminAccess({ uid, authorized })
+        }
+        return authorized
       })
       .catch((error: unknown) => {
-        console.error('No se pudieron verificar los permisos administrativos.', error)
-        if (active) setAdminAccess({ uid, authorized: false })
+        if (
+          activeUid.current === uid &&
+          authSessionVersion.current === sessionVersion
+        ) {
+          setAdminAccess({ uid, authorized: false })
+        }
+        throw error
       })
-
-    return () => {
-      active = false
-    }
-  }, [hasAdminClaim, user?.uid])
+  }, [hasAdminClaim])
 
   const refreshProfile = useCallback(async () => {
     const currentUser = getCurrentUser()
@@ -78,18 +91,32 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     // onAuthStateChanged ya restaura la sesión sola al recargar la página
     // (Firebase la guarda internamente); no hace falta leer/escribir localStorage.
     const unsubscribe = subscribeToAuthChanges(async (firebaseUser) => {
+      const nextUid = firebaseUser?.uid ?? null
+      if (activeUid.current !== nextUid) {
+        authSessionVersion.current += 1
+        for (const uid of adminClaimChecks.current.keys()) {
+          if (uid !== nextUid) adminClaimChecks.current.delete(uid)
+        }
+        setAdminAccess(null)
+      }
+      activeUid.current = nextUid
       setUser(firebaseUser)
+      if (firebaseUser) {
+        void verifyAdminClaim(firebaseUser.uid).catch(() => undefined)
+      }
       setProfile(firebaseUser ? await getUserDocument(firebaseUser.uid) : null)
       setLoading(false)
     })
     return unsubscribe
-  }, [getUserDocument, subscribeToAuthChanges])
+  }, [getUserDocument, subscribeToAuthChanges, verifyAdminClaim])
 
   return (
     <AuthSessionContext.Provider value={{
       user,
       loading,
+      adminClaimLoading: Boolean(user && adminAccess?.uid !== user.uid),
       isAdmin: Boolean(user && adminAccess?.uid === user.uid && adminAccess.authorized),
+      verifyAdminClaim,
     }}>
       <UserProfileContext.Provider value={{ profile }}>
         <UserProfileRefreshContext.Provider value={{ refreshProfile }}>

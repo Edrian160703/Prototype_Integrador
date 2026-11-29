@@ -1,10 +1,10 @@
 import { useState, type FormEvent, type MouseEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
-  useAdminClaimQuery,
   useEmailSignIn,
   useGoogleSignIn,
 } from '../context/ApplicationContext'
+import { useAuthSession } from '../context/AuthContext'
 
 interface LoginModalProps {
   onClose: () => void
@@ -15,7 +15,7 @@ type Tab = 'login' | 'register'
 export default function LoginModal({ onClose }: LoginModalProps) {
   const { loginWithGoogle } = useGoogleSignIn()
   const { signInWithEmail } = useEmailSignIn()
-  const { hasAdminClaim } = useAdminClaimQuery()
+  const { verifyAdminClaim } = useAuthSession()
   const navigate = useNavigate()
   const [tab, setTab] = useState<Tab>('login')
   const [showPass, setShowPass] = useState(false)
@@ -29,13 +29,12 @@ export default function LoginModal({ onClose }: LoginModalProps) {
     if (e.target === e.currentTarget) onClose()
   }
 
-  async function finishSignIn() {
+  async function finishSignIn(uid: string) {
     try {
-      const isAdmin = await hasAdminClaim()
+      const isAdmin = await verifyAdminClaim(uid)
       if (isAdmin) navigate('/admin')
       onClose()
     } catch (error) {
-      console.error('No se pudieron verificar los permisos tras iniciar sesión.', error)
       setAuthError(
         'Iniciaste sesión, pero no pudimos verificar tus permisos. Comprueba la conexión e inténtalo de nuevo.',
       )
@@ -47,14 +46,14 @@ export default function LoginModal({ onClose }: LoginModalProps) {
     setAuthError('')
     setLoading(true)
     try {
-      await signInWithEmail(email, password)
+      const user = await signInWithEmail(email, password)
+      await finishSignIn(user.uid)
     } catch (error) {
       setAuthError(error instanceof Error ? 'Correo o contraseña incorrectos.' : 'No pudimos iniciar sesión.')
       setLoading(false)
       return
     }
 
-    await finishSignIn()
     setLoading(false)
   }
 
@@ -62,14 +61,14 @@ export default function LoginModal({ onClose }: LoginModalProps) {
     setAuthError('')
     setGoogleLoading(true)
     try {
-      await loginWithGoogle()
+      const user = await loginWithGoogle()
+      await finishSignIn(user.uid)
     } catch {
       setAuthError('No pudimos conectar con Google.')
       setGoogleLoading(false)
       return
     }
 
-    await finishSignIn()
     setGoogleLoading(false)
   }
 

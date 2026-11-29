@@ -13,11 +13,12 @@ export default function AdminHome() {
   const location = useLocation();
   const navigate = useNavigate();
   const [isSmallScreen, setIsSmallScreen] = useState(() =>
-    typeof window !== "undefined" ? window.innerWidth < 1440 : false,
+    typeof window !== "undefined" ? window.innerWidth < 1400 : false,
   );
 
   const defaultKey = useMemo(() => {
     const hashKey = location.hash.replace("#", "").trim();
+    if (hashKey === "gestionar") return "consumidor";
     return SIDEBAR_ITEMS.some((item) => item.key === hashKey)
       ? hashKey
       : "resumen";
@@ -56,8 +57,11 @@ export default function AdminHome() {
   const sections = {
     resumen: <AdminResumen key="resumen" />,
     nuevos: <AdminNuevos key="nuevos" />,
-    gestionar: <AdminGestion key="gestionar" />,
-    estadisticas: <AdminResumen key="estadisticas" />,
+    consumidor: <AdminGestion key="consumidor" section="consumidor" />,
+    comercio: <AdminGestion key="comercio" section="comercio" />,
+    reservas: <AdminGestion key="reservas" section="reservas" />,
+    ofertas: <AdminGestion key="ofertas" section="ofertas" />,
+    estadisticas: <AdminResumen key="estadisticas" title="Estadísticas" />,
   } as const;
 
   return (
