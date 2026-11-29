@@ -1,0 +1,141 @@
+.admin-statistics {
+  width: 100%;
+}
+
+.admin-statistics-charts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem;
+}
+
+.admin-bar-chart-card,
+.admin-accounts-stat-card {
+  padding: 1.25rem;
+  border: 1px solid var(--card-border);
+  border-radius: 18px;
+  background: var(--card-bg);
+  box-shadow: var(--shadow-soft);
+}
+
+.admin-bar-chart-header h2 {
+  margin: 0;
+  color: var(--text-dark);
+  font-size: 1.15rem;
+}
+
+.admin-bar-chart-header p,
+.admin-statistics-message {
+  margin: 0.5rem 0 0;
+  color: var(--text-muted);
+}
+
+.admin-bar-chart {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.5rem;
+  align-items: end;
+  min-height: 15rem;
+  margin-top: 1.5rem;
+  padding: 0 0.25rem;
+}
+
+.admin-bar-chart-column {
+  display: grid;
+  grid-template-rows: 1.5rem 1fr 2rem;
+  gap: 0.5rem;
+  justify-items: center;
+  min-width: 0;
+  text-align: center;
+}
+
+.admin-bar-chart-value {
+  color: var(--text-dark);
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.admin-bar-chart-track {
+  display: flex;
+  align-items: end;
+  width: min(100%, 3rem);
+  height: 10rem;
+  overflow: hidden;
+  border-radius: 0.65rem 0.65rem 0 0;
+  background: #f1f5f3;
+}
+
+.admin-bar-chart-bar {
+  width: 100%;
+  border-radius: 0.55rem 0.55rem 0 0;
+  background: linear-gradient(180deg, var(--admin-accent-light), var(--admin-accent-dark));
+  transition: height 0.2s ease;
+}
+
+.admin-bar-chart-label {
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  text-transform: capitalize;
+}
+
+.admin-accounts-stat-card {
+  margin-top: 1.25rem;
+}
+
+.admin-account-counts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  margin-top: 1.25rem;
+}
+
+.admin-account-count {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 1rem;
+  border-radius: 14px;
+  color: var(--text-muted);
+}
+
+.admin-account-count-stores {
+  background: linear-gradient(135deg, var(--comerce-bg-color), #f6fbff);
+}
+
+.admin-account-count-users {
+  background: linear-gradient(135deg, var(--consumer-bg-color), #f7fff7);
+}
+
+.admin-account-count-value {
+  color: var(--text-dark);
+  font-size: 1.8rem;
+  font-weight: 800;
+}
+
+@media (max-width: 700px) {
+  .admin-statistics-charts {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-bar-chart-card,
+  .admin-accounts-stat-card {
+    padding: 1rem 0.65rem;
+  }
+
+  .admin-bar-chart {
+    gap: 0.35rem;
+  }
+
+  .admin-bar-chart-track {
+    width: 75%;
+  }
+
+  .admin-bar-chart-label {
+    font-size: 0.7rem;
+  }
+}
+
+@media (max-width: 420px) {
+  .admin-account-counts {
+    grid-template-columns: 1fr;
+  }
+}

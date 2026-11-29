@@ -4,6 +4,7 @@ import AdminSidebar, {
   SIDEBAR_ITEMS,
 } from "../../components/admin/AdminSidebar";
 import AdminResumen from "../../components/admin/AdminResumen";
+import AdminEstadistica from "../../components/admin/AdminEstadistica";
 import AdminRoute from "../../components/admin/AdminRoute";
 import AdminNuevos from "../../components/admin/AdminNuevos";
 
@@ -61,7 +62,7 @@ export default function AdminHome() {
     comercio: <AdminGestion key="comercio" section="comercio" />,
     reservas: <AdminGestion key="reservas" section="reservas" />,
     ofertas: <AdminGestion key="ofertas" section="ofertas" />,
-    estadisticas: <AdminResumen key="estadisticas" title="Estadísticas" />,
+    estadisticas: <AdminEstadistica key="estadisticas" />,
   } as const;
 
   return (

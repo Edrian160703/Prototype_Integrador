@@ -13,6 +13,11 @@ export default function useAdminOffers() {
     async function loadOffers() {
       try {
         const records = await getOfertas()
+
+        if (!records){
+          console.error("No se encontraron ofertas")
+        }
+
         if (active) setOffers(records)
       } catch (error) {
         console.error('No se pudieron cargar las ofertas del panel administrativo.', error)

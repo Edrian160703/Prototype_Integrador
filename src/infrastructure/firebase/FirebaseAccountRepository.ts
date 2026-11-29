@@ -43,7 +43,7 @@ export class FirebaseAccountRepository implements AccountReader, AccountWriter {
       const uid = typeof data.uid === "string" ? data.uid : item.id;
       const createdAt =
         data.createdAt === undefined || data.createdAt === null
-          ? new Date()
+          ? undefined
           : toDate(data.createdAt);
 
       const dni = typeof data.dni === "string" ? data.dni : undefined;
@@ -71,7 +71,7 @@ export class FirebaseAccountRepository implements AccountReader, AccountWriter {
           data.accountStatus === "pendiente"
             ? data.accountStatus
             : "activa",
-        createdAt,
+        ...(createdAt ? { createdAt } : {}),
         lastActiveAt: toDate(data.updatedAt ?? data.createdAt ?? new Date()),
       };
     });

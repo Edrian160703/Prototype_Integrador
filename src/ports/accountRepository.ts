@@ -12,7 +12,7 @@ export interface ManagedAccount {
   ruc?: string
   address?: string
   status: AccountStatus
-  createdAt: Date
+  createdAt?: Date
   lastActiveAt: Date
 }
 

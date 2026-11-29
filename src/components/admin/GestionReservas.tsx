@@ -1,29 +1,46 @@
 import { useEffect, useMemo, useState } from "react";
-import useAdminDashboard from "../../hooks/useAdminDashboard";
+import useAdminAccounts from "../../hooks/useAdminAccounts";
+import useAdminOffers from "../../hooks/useAdminOffers";
+import useAdminReservations from "../../hooks/useAdminReservations";
 import type { ManagedAccount } from "../../ports/accountRepository";
 import type { OfertaConComercio } from "../../types/oferta";
 import type { EstadoReserva, ReservaDocument } from "../../types/reserva";
+import {
+  ALL_GESTION_STATUSES,
+  filterGestionRows,
+  type GestionFilters,
+} from "../../utils/adminGestionFilters";
 import ConfirmDialog from "./ConfirmDialog";
-
-const TABLE_HEADERS = [
-  "Reserva",
-  "Consumidor",
-  "Comercio",
-  "Producto",
-  "Fecha",
-  "Cantidad",
-  "Estado",
-  "Acciones",
-];
+import BaseGestionTable, { type GestionTableColumn } from "./BaseGestionTable";
+import GestionDetailPanel from "./GestionDetailPanel";
 
 type ReservationAction = {
   id: string;
   status: Extract<EstadoReserva, "confirmada" | "cancelada">;
 };
 
-export default function GestionReservas() {
-  const { users, stores, offers, reservations, handleReservationStatusChange } =
-    useAdminDashboard();
+export default function GestionReservas({
+  searchQuery,
+  statusFilter,
+}: GestionFilters) {
+  const {
+    users,
+    stores,
+    loadError: accountsLoadError,
+  } = useAdminAccounts();
+  const { offers, loadError: offersLoadError } = useAdminOffers();
+  const {
+    reservations,
+    handleReservationStatusChange,
+    loadError: reservationsLoadError,
+  } = useAdminReservations();
+  const loadError = [
+    accountsLoadError,
+    offersLoadError,
+    reservationsLoadError,
+  ]
+    .filter(Boolean)
+    .join(" ");
   const [snapshot, setSnapshot] = useState<{
     users: ManagedAccount[] | null;
     stores: ManagedAccount[] | null;
@@ -38,6 +55,9 @@ export default function GestionReservas() {
   const [pendingAction, setPendingAction] = useState<ReservationAction | null>(
     null,
   );
+  const [selectedReservationId, setSelectedReservationId] = useState<
+    string | null
+  >(null);
   const [statusUpdating, setStatusUpdating] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
 
@@ -73,6 +93,114 @@ export default function GestionReservas() {
     });
   }, [snapshot]);
 
+  const visibleReservationRows = useMemo(
+    () =>
+      filterGestionRows(
+        reservationRows,
+        { searchQuery, statusFilter },
+        ({ reservation, consumer, offer, store }) =>
+          [
+            reservation.id_reserva,
+            reservation.id_usuario,
+            reservation.email_usuario,
+            consumer?.displayName,
+            consumer?.email,
+            store?.displayName,
+            offer?.data.nombre_producto,
+          ]
+            .filter(Boolean)
+            .join(" "),
+        ({ reservation }) => reservation.estado_reserva,
+      ),
+    [reservationRows, searchQuery, statusFilter],
+  );
+  const selectedReservationRow = visibleReservationRows?.find(
+    ({ reservation }) => reservation.id_reserva === selectedReservationId,
+  );
+
+  type ReservationRow = NonNullable<typeof reservationRows>[number];
+  const columns: GestionTableColumn<ReservationRow>[] = [
+    {
+      header: "Reserva",
+      cell: ({ reservation }) => reservation.id_reserva.slice(-8),
+    },
+    {
+      header: "Consumidor",
+      cell: ({ reservation, consumer }) =>
+        consumer
+          ? `${consumer.displayName} (${consumer.email})`
+          : reservation.email_usuario,
+    },
+    {
+      header: "Comercio",
+      cell: ({ store }) => store?.displayName ?? "Comercio no disponible",
+    },
+    {
+      header: "Producto",
+      cell: ({ offer }) =>
+        offer?.data.nombre_producto ?? "Oferta no disponible",
+    },
+    {
+      header: "Fecha",
+      cell: ({ reservation }) =>
+        reservation.fecha_reserva.toLocaleString("es-PE"),
+    },
+    {
+      header: "Cantidad",
+      cell: ({ reservation }) => reservation.cantidad,
+    },
+    {
+      header: "Estado",
+      cell: ({reservation}) => (
+        <div
+          title={reservation.estado_reserva.charAt(0).toUpperCase() + reservation.estado_reserva.slice(1)}
+          className={`cell-status cell-status-${reservation.estado_reserva}`}
+        />
+      ),
+      cellClassName: "static-cell",
+    },
+    {
+      header: "Acciones",
+      headerClassName: "centered-cell",
+      cell: ({ reservation }) => (
+        <>
+          {reservation.estado_reserva === "pendiente" && (
+            <button
+              type="button"
+              className="gestion-table-button gestion-table-button-success"
+              onClick={() => {
+                setActionError(null);
+                setPendingAction({
+                  id: reservation.id_reserva,
+                  status: "confirmada",
+                });
+              }}
+            >
+              Confirmar
+            </button>
+          )}
+          {reservation.estado_reserva !== "cancelada" &&
+            reservation.estado_reserva !== "vencida" && (
+              <button
+                type="button"
+                className="gestion-table-button gestion-table-button-dangerous"
+                onClick={() => {
+                  setActionError(null);
+                  setPendingAction({
+                    id: reservation.id_reserva,
+                    status: "cancelada",
+                  });
+                }}
+              >
+                Cancelar
+              </button>
+            )}
+        </>
+      ),
+      cellClassName: "actions-cell",
+    },
+  ];
+
   async function confirmReservationAction() {
     if (!pendingAction) return;
 
@@ -101,79 +229,80 @@ export default function GestionReservas() {
     }
   }
 
+  if (loadError) {
+    return (
+      <p className="error" role="alert">
+        {loadError}
+      </p>
+    );
+  }
+
   return (
     <>
-      <table className="tabla-main">
-        <thead>
-          <tr>
-            {TABLE_HEADERS.map((header) => (
-              <th key={header}>{header}</th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {reservationRows === null ? (
-            <tr>
-              <td colSpan={TABLE_HEADERS.length}>Cargando reservas…</td>
-            </tr>
-          ) : reservationRows.length === 0 ? (
-            <tr>
-              <td colSpan={TABLE_HEADERS.length}>
-                No hay reservas registradas.
-              </td>
-            </tr>
-          ) : (
-            reservationRows.map(({ reservation, consumer, offer, store }) => (
-              <tr key={reservation.id_reserva}>
-                <td>{reservation.id_reserva}</td>
-                <td>
-                  {consumer
-                    ? `${consumer.displayName} (${consumer.email})`
-                    : reservation.email_usuario}
-                </td>
-                <td>{store?.displayName ?? "Comercio no disponible"}</td>
-                <td>{offer?.data.nombre_producto ?? "Oferta no disponible"}</td>
-                <td>{reservation.fecha_reserva.toLocaleString("es-PE")}</td>
-                <td>{reservation.cantidad}</td>
-                <td>{reservation.estado_reserva}</td>
-                <td className="actions-cell">
-                  {reservation.estado_reserva === "pendiente" && (
-                    <button
-                      type="button"
-                      className="gestion-table-button gestion-table-button-success"
-                      onClick={() => {
-                        setActionError(null);
-                        setPendingAction({
-                          id: reservation.id_reserva,
-                          status: "confirmada",
-                        });
-                      }}
-                    >
-                      Confirmar
-                    </button>
-                  )}
-                  {reservation.estado_reserva !== "cancelada" &&
-                    reservation.estado_reserva !== "vencida" && (
-                      <button
-                        type="button"
-                        className="gestion-table-button gestion-table-button-dangerous"
-                        onClick={() => {
-                          setActionError(null);
-                          setPendingAction({
-                            id: reservation.id_reserva,
-                            status: "cancelada",
-                          });
-                        }}
-                      >
-                        Cancelar
-                      </button>
-                    )}
-                </td>
-              </tr>
-            ))
-          )}
-        </tbody>
-      </table>
+      <BaseGestionTable
+        columns={columns}
+        rows={visibleReservationRows}
+        rowKey={({ reservation }) => reservation.id_reserva}
+        selectedRowKey={selectedReservationId ?? undefined}
+        loadingMessage="Cargando reservas…"
+        emptyMessage={
+          searchQuery.trim() || statusFilter !== ALL_GESTION_STATUSES
+            ? "No hay reservas que coincidan con los filtros."
+            : "No hay reservas registradas."
+        }
+        onRowClick={({ reservation }) =>
+          setSelectedReservationId(reservation.id_reserva)
+        }
+      />
+
+      {selectedReservationRow && (
+        <GestionDetailPanel
+          title="Información de la reserva"
+          onClose={() => setSelectedReservationId(null)}
+          fields={[
+            {
+              label: "Código de reserva",
+              value: selectedReservationRow.reservation.id_reserva,
+            },
+            {
+              label: "Fecha de reserva",
+              value: selectedReservationRow.reservation.fecha_reserva.toLocaleString("es-PE"),
+            },
+            {
+              label: "Consumidor",
+              value: selectedReservationRow.consumer?.displayName,
+            },
+            {
+              label: "Correo del consumidor",
+              value: selectedReservationRow.reservation.email_usuario,
+            },
+            {
+              label: "ID del consumidor",
+              value: selectedReservationRow.reservation.id_usuario,
+            },
+            {
+              label: "Comercio",
+              value: selectedReservationRow.store?.displayName,
+            },
+            {
+              label: "Producto",
+              value: selectedReservationRow.offer?.data.nombre_producto,
+            },
+            {
+              label: "ID de oferta",
+              value: selectedReservationRow.reservation.id_producto,
+            },
+            {
+              label: "Cantidad",
+              value: selectedReservationRow.reservation.cantidad,
+            },
+            {
+              label: "Estado",
+              value: selectedReservationRow.reservation.estado_reserva,
+            },
+          ]}
+        />
+      )}
 
       {pendingAction && (
         <ConfirmDialog

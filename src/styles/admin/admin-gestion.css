@@ -14,14 +14,36 @@
   --admin-gestion-shadow-strong: #2563eb2e;
 
   --admin-status-active: #17c400;
-  --admin-status-suspended: #ffd519;
+  --admin-status-pending: #ffd519;
   --admin-status-spent: #ff8819;
-  --admin-status-deleted: #580000;
+  --admin-status-deleted: #770000;
 
   display: flex;
   flex-direction: column;
   gap: 1.25rem;
   width: 100%;
+}
+
+.gestion-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.gestion-filters input,
+.gestion-filters select {
+  min-height: 2.75rem;
+  padding: 0.65rem 0.8rem;
+  border: 1px solid var(--admin-gestion-border);
+  border-radius: 10px;
+  background: var(--admin-gestion-surface);
+  color: var(--admin-gestion-text);
+  font: inherit;
+}
+
+.gestion-filters input {
+  flex: 1;
+  min-width: min(100%, 16rem);
 }
 
 .management-container {
@@ -54,6 +76,7 @@
   padding: 0.3rem 0.85rem;
   border-bottom: 1px solid #edf1f5;
   vertical-align: middle;
+  font-size: 0.95rem;
 }
 
 .tabla-main th,
@@ -75,11 +98,108 @@
   background: #f8fbff;
 }
 
+.tabla-main tbody tr[tabindex="0"] {
+  cursor: pointer;
+}
+
+.tabla-main tbody tr[tabindex="0"]:focus-visible {
+  outline: 2px solid var(--admin-gestion-accent);
+  outline-offset: -2px;
+}
+
 .gestion-row-selected {
-  background: var(--admin-gestion-selected);
+  background: #e6f4ec !important;
+  box-shadow: inset 3px 0 var(--admin-gestion-accent);
 }
 .gestion-row-selected:hover {
-  background: var(--admin-gestion-selected) !important;
+  background: #e6f4ec !important;
+}
+
+.gestion-detail-panel {
+  overflow: hidden;
+  border: 1px solid var(--admin-gestion-border);
+  border-radius: 16px;
+  background:
+    radial-gradient(circle at top right, #eaf5ee 0, transparent 15rem),
+    var(--admin-gestion-surface);
+  box-shadow: 0 8px 24px var(--admin-gestion-shadow);
+}
+
+.gestion-detail-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.15rem 1.35rem 0.9rem;
+  border-bottom: 1px solid var(--admin-gestion-border);
+}
+
+.gestion-detail-header p {
+  margin: 0 0 0.3rem;
+  color: var(--admin-gestion-muted);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.gestion-detail-header h2 {
+  margin: 0;
+  color: var(--admin-gestion-text);
+  font-size: 1.15rem;
+}
+
+.gestion-detail-close {
+  display: grid;
+  flex: 0 0 2.25rem;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+  border: 1px solid var(--admin-gestion-border);
+  border-radius: 50%;
+  background: #fff;
+  color: var(--admin-gestion-muted);
+  font-size: 1.4rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.gestion-detail-close:hover {
+  border-color: var(--admin-gestion-accent);
+  color: var(--admin-gestion-accent);
+}
+
+.gestion-detail-fields {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.85rem;
+  margin: 0;
+  padding: 1.15rem 1.35rem 1.35rem;
+}
+
+.gestion-detail-field {
+  min-width: 0;
+  padding: 0.75rem 0.85rem;
+  border: 1px solid #edf1f5;
+  border-radius: 10px;
+  background: #fbfcfd;
+}
+
+.gestion-detail-field dt {
+  margin-bottom: 0.3rem;
+  color: var(--admin-gestion-muted);
+  font-size: 0.76rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.gestion-detail-field dd {
+  overflow-wrap: anywhere;
+  margin: 0;
+  color: var(--admin-gestion-text);
+  font-size: 0.92rem;
+  font-weight: 600;
 }
 
 .centered-cell {
@@ -107,16 +227,20 @@
   background-color: var(--admin-status-active);
 }
 
-.cell-status-suspendida {
-  background-color: var(--admin-status-suspended);
-}
+.cell-status-pendiente,
 .cell-status-agotada,
 .cell-status-agotado {
+  background-color: var(--admin-status-pending);
+}
+.cell-status-agotada,
+.cell-status-agotado, 
+.cell-status-suspendida {
   background-color: var(--admin-status-spent);
 }
 
 .cell-status-eliminado,
-.cell-status-eliminada {
+.cell-status-eliminada,
+.cell-status-cancelada {
   background-color: var(--admin-status-deleted);
 }
 
@@ -169,5 +293,20 @@
     display: block;
     overflow-x: auto;
     white-space: nowrap;
+  }
+
+  .gestion-detail-fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 520px) {
+  .gestion-detail-header {
+    padding: 1rem;
+  }
+
+  .gestion-detail-fields {
+    grid-template-columns: 1fr;
+    padding: 1rem;
   }
 }

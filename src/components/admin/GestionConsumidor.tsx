@@ -1,53 +1,102 @@
 import { useEffect, useMemo, useState } from "react";
-import useAdminDashboard from "../../hooks/useAdminDashboard";
+import useAdminAccounts from "../../hooks/useAdminAccounts";
 import type { ManagedAccount } from "../../ports/accountRepository";
-import type { ReservaDocument } from "../../types/reserva";
-import type { ProductoAdminItem } from "../../types/productoAdmin";
+import {
+  ALL_GESTION_STATUSES,
+  filterGestionRows,
+  type GestionFilters,
+} from "../../utils/adminGestionFilters";
 import ConfirmDialog from "./ConfirmDialog";
+import BaseGestionTable, { type GestionTableColumn } from "./BaseGestionTable";
+import GestionDetailPanel from "./GestionDetailPanel";
 
-const SECONDARY_TABLE_HEADERS: string[] = [
-  "Reserva",
-  "Producto",
-  "Fecha de Reserva",
-  "Cantidad Reservada",
-  "Estado de reserva",
-];
-
-export default function GestionConsumidor() {
-  const { users, products, reservations, handleUserStatusChange } =
-    useAdminDashboard();
-  const [selectedUser, setSelectedUser] = useState<string | null>(null);
+export default function GestionConsumidor({
+  searchQuery,
+  statusFilter,
+}: GestionFilters) {
+  const { users, handleUserStatusChange, loadError } = useAdminAccounts();
   const [pendingAction, setPendingAction] = useState<{
     id: string;
     action: "suspend" | "reactivate";
   } | null>(null);
   const [statusUpdating, setStatusUpdating] = useState(false);
 
-  const [snapshot, setSnapshot] = useState<{
-    users: ManagedAccount[] | null;
-    products: ProductoAdminItem[] | null;
-    reservations: ReservaDocument[] | null;
-  }>({
-    users: null,
-    products: null,
-    reservations: null,
-  });
+  const [snapshot, setSnapshot] = useState<ManagedAccount[] | null>(null);
+  const [selectedUserId, setSelectedUserId] = useState<string | null>(null);
 
   useEffect(() => {
-    setSnapshot({ users, products, reservations });
-  }, [users, products, reservations]);
+    setSnapshot(users);
+  }, [users]);
 
-  const selectedReservations = useMemo(() => {
-    if (!selectedUser || !snapshot.reservations) return [];
-    return snapshot.reservations.filter(
-      (reservation) => reservation.id_usuario === selectedUser,
-    );
-  }, [selectedUser, snapshot.reservations]);
+  const visibleUsers = useMemo(
+    () =>
+      filterGestionRows(
+        snapshot,
+        { searchQuery, statusFilter },
+        (user) =>
+          [user.id, user.displayName, user.email, user.dni, user.phone]
+            .filter(Boolean)
+            .join(" "),
+        (user) => user.status,
+      ),
+    [snapshot, searchQuery, statusFilter],
+  );
+  const selectedUser = visibleUsers?.find(
+    (user) => user.id === selectedUserId,
+  );
 
-  const selectedUserData = useMemo(() => {
-    if (!selectedUser || !snapshot.users) return null;
-    return snapshot.users.find((user) => user.id === selectedUser) ?? null;
-  }, [selectedUser, snapshot.users]);
+  const userColumns: GestionTableColumn<ManagedAccount>[] = [
+    {
+      header: "ID",
+      cell: (user) => `${user.id.slice(0, 9)}…`,
+      cellClassName: "static-cell",
+    },
+    {
+      header: "Correo",
+      cell: (user) => user.email,
+      cellClassName: "static-cell",
+    },
+    { header: "DNI", cell: (user) => user.dni, cellClassName: "static-cell" },
+    {
+      header: "Teléfono",
+      cell: (user) => user.phone,
+      cellClassName: "static-cell",
+    },
+    {
+      header: "Nombre",
+      cell: (user) => user.displayName,
+      cellClassName: "static-cell",
+    },
+    {
+      header: "Estado",
+      cell: (user) => (
+        <div
+          title={user.status.charAt(0).toUpperCase() + user.status.slice(1)}
+          className={`cell-status cell-status-${user.status}`}
+        />
+      ),
+      cellClassName: "static-cell",
+    },
+    {
+      header: "Acciones",
+      headerClassName: "centered-cell",
+      cell: (user) => (
+        <button
+          type="button"
+          className={`gestion-table-button ${user.status === "suspendida" ? "gestion-table-button-success" : "gestion-table-button-dangerous"}`}
+          onClick={() =>
+            setPendingAction({
+              id: user.id,
+              action: user.status === "suspendida" ? "reactivate" : "suspend",
+            })
+          }
+        >
+          {user.status === "suspendida" ? "Reactivar" : "Suspender"}
+        </button>
+      ),
+      cellClassName: "static-cell actions-cell",
+    },
+  ];
 
   async function confirmUserStatusChange() {
     if (!pendingAction) return;
@@ -57,135 +106,66 @@ export default function GestionConsumidor() {
       const nextStatus =
         pendingAction.action === "suspend" ? "suspendida" : "activa";
       await handleUserStatusChange(pendingAction.id, nextStatus);
-      setSnapshot((current) => ({
-        ...current,
-        users:
-          current.users?.map((user) =>
+      setSnapshot(
+        (current) =>
+          current?.map((user) =>
             user.id === pendingAction.id
               ? { ...user, status: nextStatus }
               : user,
           ) ?? null,
-      }));
+      );
     } finally {
       setPendingAction(null);
       setStatusUpdating(false);
     }
   }
 
+  if (loadError) {
+    return (
+      <p className="error" role="alert">
+        {loadError}
+      </p>
+    );
+  }
+
   return (
     <>
-      <table className="tabla-main">
-        <thead>
-          <tr>
-            <th>ID</th>
-            <th>Correo</th>
-            <th>DNI</th>
-            <th>Teléfono</th>
-            <th>Nombre</th>
-            <th>Estado</th>
-            <th className="centered-cell">Acciones</th>
-          </tr>
-        </thead>
-        <tbody>
-          {snapshot.users === null ? (
-            <tr>
-              <td colSpan={3}>…</td>
-            </tr>
-          ) : (
-            snapshot.users.map((user) => (
-              <tr
-                key={user.id}
-                onClick={() => setSelectedUser(user.id)}
-                className={
-                  selectedUser === user.id ? "gestion-row-selected" : ""
-                }
-              >
-                <td className="static-cell">{user.id}</td>
-                <td className="static-cell">{user.email}</td>
-                <td className="static-cell">{user.dni}</td>
-                <td className="static-cell">{user.phone}</td>
-                <td className="static-cell">{user.displayName}</td>
-                <td className="static-cell">
-                  <div
-                    title={
-                      user.status.charAt(0).toUpperCase() + user.status.slice(1)
-                    }
-                    className={`cell-status cell-status-${user.status}`}
-                  ></div>
-                </td>
-                <td className="static-cell actions-cell">
-                  {/* BOTONES DE ACCION PARA EL ADMIN */}
+      <BaseGestionTable
+        columns={userColumns}
+        rows={visibleUsers}
+        rowKey={(user) => user.id}
+        selectedRowKey={selectedUserId ?? undefined}
+        loadingMessage="…"
+        emptyMessage={
+          searchQuery.trim() || statusFilter !== ALL_GESTION_STATUSES
+            ? "No hay consumidores que coincidan con los filtros."
+            : "No hay consumidores registrados."
+        }
+        onRowClick={(user) => setSelectedUserId(user.id)}
+      />
 
-                  <button
-                    type="button"
-                    className={`gestion-table-button ${user.status === "suspendida" ? "gestion-table-button-success" : "gestion-table-button-dangerous"}`}
-                    onClick={() =>
-                      setPendingAction({
-                        id: user.id,
-                        action:
-                          user.status === "suspendida"
-                            ? "reactivate"
-                            : "suspend",
-                      })
-                    }
-                  >
-                    {user.status === "suspendida" ? "Reactivar" : "Suspender"}
-                  </button>
-                </td>
-              </tr>
-            ))
-          )}
-        </tbody>
-      </table>
-
-      <div className="gestion-reservas">
-        {selectedUserData ? (
-          <strong className="gestion-reservas-header">
-            Reservas de {selectedUserData.displayName || selectedUserData.email}
-          </strong>
-        ) : (
-          <strong className="gestion-reservas-header">
-            Selecciona un consumidor
-          </strong>
-        )}
-
-        <table className="tabla-secundaria">
-          <thead>
-            <tr>
-              <th>Reserva</th>
-              <th>Producto</th>
-              <th>Fecha de Reserva</th>
-              <th>Cantidad</th>
-              <th>Estado</th>
-            </tr>
-          </thead>
-          <tbody>
-            {selectedUser === null ? (
-              <tr>
-                <td colSpan={SECONDARY_TABLE_HEADERS.length}>
-                  No hay un consumidor seleccionado.
-                </td>
-              </tr>
-            ) : selectedReservations.length === 0 ? (
-              <tr>
-                <td colSpan={SECONDARY_TABLE_HEADERS.length}>
-                  Este consumidor no tiene reservas registradas.
-                </td>
-              </tr>
-            ) : (
-              selectedReservations.map((reservation) => (
-                <tr key={reservation.id_reserva}>
-                  <td>{reservation.id_reserva}</td>
-                  <td>{reservation.id_producto}</td>
-                  <td>{reservation.fecha_reserva.toLocaleString()}</td>
-                  <td>{reservation.cantidad}</td>
-                  <td>{reservation.estado_reserva}</td>
-                </tr>
-              ))
-            )}
-          </tbody>
-        </table>
-      </div>
+      {selectedUser && (
+        <GestionDetailPanel
+          title="Información del consumidor"
+          onClose={() => setSelectedUserId(null)}
+          fields={[
+            { label: "ID", value: selectedUserId },
+            { label: "Nombre", value: selectedUser.displayName },
+            { label: "Correo", value: selectedUser.email },
+            { label: "DNI", value: selectedUser.dni },
+            { label: "Teléfono", value: selectedUser.phone },
+            { label: "Estado", value: selectedUser.status },
+            {
+              label: "Fecha de creación",
+              value: selectedUser.createdAt?.toLocaleString("es-PE"),
+            },
+            {
+              label: "Última actividad",
+              value: selectedUser.lastActiveAt.toLocaleString("es-PE"),
+            },
+          ]}
+        />
+      )}
 
       {pendingAction && (
         <ConfirmDialog

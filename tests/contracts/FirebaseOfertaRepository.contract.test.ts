@@ -5,11 +5,26 @@ import type { OfertaPayload } from '../../src/types/oferta'
 
 const firestoreMocks = vi.hoisted(() => ({
   documents: {} as Record<string, Record<string, unknown>>,
+  lastReadPath: '',
+  lastReadConstraints: [] as Array<{ kind: string; field: string }>,
 }))
 
 vi.mock('firebase/firestore', () => {
-  type Ref = { path: string }
+  type Constraint = { kind: string; field: string; direction?: 'asc' | 'desc' }
+  type Ref = { path: string; constraints?: Constraint[] }
   type Write = { kind: 'set' | 'update'; ref: Ref; data: Record<string, unknown> }
+
+  class Timestamp {
+    constructor(private readonly date: Date) {}
+
+    static fromDate(date: Date) {
+      return new Timestamp(date)
+    }
+
+    toDate() {
+      return this.date
+    }
+  }
 
   const snapshot = (ref: Ref) => {
     const data = firestoreMocks.documents[ref.path]
@@ -20,14 +35,48 @@ vi.mock('firebase/firestore', () => {
   }
 
   return {
+    Timestamp,
     collection: (_db: object, name: string) => ({ path: name }),
     doc: (parent: { path?: string }, ...segments: string[]) => ({
       path: [parent.path, ...segments].filter(Boolean).join('/'),
     }),
     getDoc: async (ref: Ref) => snapshot(ref),
-    getDocs: async () => ({ docs: [] }),
-    orderBy: () => ({}),
-    query: (ref: Ref) => ref,
+    getDocs: async (ref: Ref) => {
+      firestoreMocks.lastReadPath = ref.path
+      firestoreMocks.lastReadConstraints = ref.constraints ?? []
+      const entries = Object.entries(firestoreMocks.documents)
+        .filter(([path]) => {
+          const parent = `${ref.path}/`
+          return path.startsWith(parent) && !path.slice(parent.length).includes('/')
+        })
+        .filter(([, data]) =>
+          (ref.constraints ?? [])
+            .filter((constraint) => constraint.kind === 'orderBy')
+            .every((constraint) => data[constraint.field] !== undefined),
+        )
+      const ordering = (ref.constraints ?? []).find((constraint) => constraint.kind === 'orderBy')
+      if (ordering) {
+        entries.sort(([, left], [, right]) => {
+          const difference =
+            new Date(right[ordering.field] as Date).getTime() -
+            new Date(left[ordering.field] as Date).getTime()
+          return ordering.direction === 'asc' ? -difference : difference
+        })
+      }
+
+      return {
+        docs: entries.map(([path, data]) => ({
+          id: path.slice(ref.path.length + 1),
+          data: () => data,
+        })),
+      }
+    },
+    orderBy: (field: string, direction: 'asc' | 'desc' = 'asc') => ({
+      kind: 'orderBy',
+      field,
+      direction,
+    }),
+    query: (ref: Ref, ...constraints: Constraint[]) => ({ ...ref, constraints }),
     runTransaction: async (_db: object, callback: (transaction: {
       get: (ref: Ref) => Promise<ReturnType<typeof snapshot>>
       set: (ref: Ref, data: Record<string, unknown>) => void
@@ -47,7 +96,7 @@ vi.mock('firebase/firestore', () => {
       return result
     },
     serverTimestamp: () => new Date('2026-01-01T00:00:00.000Z'),
-    where: () => ({}),
+    where: (field: string) => ({ kind: 'where', field }),
   }
 })
 
@@ -100,9 +149,80 @@ function seedManagedOffer() {
 
 beforeEach(() => {
   firestoreMocks.documents = {}
+  firestoreMocks.lastReadPath = ''
+  firestoreMocks.lastReadConstraints = []
 })
 
 describe('FirebaseOfertaRepository Spark transactions', () => {
+  it('lists Firebase offers with and without createdAt while excluding archived documents', async () => {
+    const fechaLimite = new Date('2027-01-01T12:00:00.000Z')
+    firestoreMocks.documents['ofertas/offer-new'] = {
+      ...payload,
+      id_producto: 'product-new',
+      id_comercio: 'store-1',
+      estado: 'disponible',
+      createdAt: new Date('2026-03-01T12:00:00.000Z'),
+      fecha_limite: fechaLimite,
+    }
+    firestoreMocks.documents['ofertas/offer-legacy'] = {
+      ...payload,
+      id_producto: 'product-legacy',
+      id_comercio: 'store-1',
+      estado: 'agotada',
+      fecha_limite: new Date('2026-01-01T12:00:00.000Z'),
+    }
+    firestoreMocks.documents['ofertas/offer-archived'] = {
+      ...payload,
+      id_producto: 'product-archived',
+      id_comercio: 'store-1',
+      estado: 'archivada',
+      createdAt: new Date('2026-04-01T12:00:00.000Z'),
+      fecha_limite: fechaLimite,
+    }
+
+    const offers = await setup().listAll()
+
+    expect(offers.map((offer) => offer.id)).toEqual([
+      'offer-new',
+      'offer-legacy',
+    ])
+    expect(offers[0].data.estado).toBe('disponible')
+    expect(offers[1].data.estado).toBe('agotada')
+    expect(firestoreMocks.lastReadPath).toBe('ofertas')
+    expect(firestoreMocks.lastReadConstraints).toEqual([])
+  })
+
+  it('lists offers ordered by createdAt without returning archived offers', async () => {
+    firestoreMocks.documents['ofertas/offer-old'] = {
+      ...payload,
+      id_producto: 'product-old',
+      id_comercio: 'store-1',
+      estado: 'disponible',
+      createdAt: new Date('2026-01-01T12:00:00.000Z'),
+    }
+    firestoreMocks.documents['ofertas/offer-new'] = {
+      ...payload,
+      id_producto: 'product-new',
+      id_comercio: 'store-1',
+      estado: 'disponible',
+      createdAt: new Date('2026-03-01T12:00:00.000Z'),
+    }
+    firestoreMocks.documents['ofertas/offer-archived'] = {
+      ...payload,
+      id_producto: 'product-archived',
+      id_comercio: 'store-1',
+      estado: 'archivada',
+      createdAt: new Date('2026-04-01T12:00:00.000Z'),
+    }
+
+    const offers = await setup().listAllOrdered()
+
+    expect(offers.map((offer) => offer.id)).toEqual(['offer-new', 'offer-old'])
+    expect(firestoreMocks.lastReadConstraints).toEqual([
+      { kind: 'orderBy', field: 'createdAt', direction: 'desc' },
+    ])
+  })
+
   it('creates the offer, links the product and writes an immutable movement atomically', async () => {
     seedUnlinkedProduct()
     const repository = setup()
@@ -119,6 +239,7 @@ describe('FirebaseOfertaRepository Spark transactions', () => {
       id_producto: 'product-1',
       id_comercio: 'store-1',
       cantidad_disponible: 3,
+      createdAt: expect.any(Date),
       inventory_version: 1,
     })
     expect(firestoreMocks.documents['inventario_movimientos/movement-12345678'])

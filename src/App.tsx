@@ -5,6 +5,7 @@ import Footer from "./components/Footer";
 import adminGlobalStyles from "./styles/admin/admin-global.css?inline";
 import adminGestionStyles from "./styles/admin/admin-gestion.css?inline";
 import adminResumenStyles from "./styles/admin/admin-resumen.css?inline";
+import adminEstadisticaStyles from "./styles/admin/admin-estadistica.css?inline";
 import adminSidebarStyles from "./styles/admin/admin-sidebar.css?inline";
 import confirmDialogStyles from "./styles/confirm-dialog.css?inline";
 
@@ -81,6 +82,7 @@ function AdminShell({ loginOpen, onCloseLogin }: AppProps) {
       adminGlobalStyles,
       adminGestionStyles,
       adminResumenStyles,
+      adminEstadisticaStyles,
       adminSidebarStyles,
       confirmDialogStyles,
     ].join("\n");

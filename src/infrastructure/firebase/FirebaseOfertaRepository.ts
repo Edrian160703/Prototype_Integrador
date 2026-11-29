@@ -117,7 +117,22 @@ export class FirebaseOfertaRepository implements
   }
 
   async listAll(): Promise<Array<{ id: string; data: OfertaDocument }>> {
-    const snapshot = await getDocs(query(collection(this.db, 'ofertas'), orderBy('createdAt', 'desc')))
+    const snapshot = await getDocs(collection(this.db, 'ofertas'))
+    return snapshot.docs
+      .filter((item) => item.data().estado !== 'archivada')
+      .map((item) => ({ id: item.id, data: mapOfertaDocument(item.data()) }))
+      .sort(
+        (left, right) =>
+          (right.data.createdAt ?? right.data.fecha_limite).getTime() -
+          (left.data.createdAt ?? left.data.fecha_limite).getTime(),
+      )
+  }
+
+  async listAllOrdered(): Promise<Array<{ id: string; data: OfertaDocument }>> {
+    const snapshot = await getDocs(query(
+      collection(this.db, 'ofertas'),
+      orderBy('createdAt', 'desc'),
+    ))
     return snapshot.docs
       .filter((item) => item.data().estado !== 'archivada')
       .map((item) => ({ id: item.id, data: mapOfertaDocument(item.data()) }))

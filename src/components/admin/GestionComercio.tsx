@@ -1,50 +1,98 @@
 import { useEffect, useMemo, useState } from "react";
-import useAdminDashboard from "../../hooks/useAdminDashboard";
+import useAdminAccounts from "../../hooks/useAdminAccounts";
 import type { ManagedAccount } from "../../ports/accountRepository";
-import type { OfertaConComercio } from "../../types/oferta";
+import {
+  ALL_GESTION_STATUSES,
+  filterGestionRows,
+  type GestionFilters,
+} from "../../utils/adminGestionFilters";
 import ConfirmDialog from "./ConfirmDialog";
+import BaseGestionTable, { type GestionTableColumn } from "./BaseGestionTable";
+import GestionDetailPanel from "./GestionDetailPanel";
 
-const SECONDARY_TABLE_HEADERS: string[] = [
-  "Oferta",
-  "Producto",
-  "Precio de oferta",
-  "Cantidad disponible",
-  "Fecha límite",
-  "Estado",
-];
-
-export default function GestionComercio() {
-  const { stores, offers, handleStoreStatusChange } = useAdminDashboard();
-  const [selectedStore, setSelectedStore] = useState<string | null>(null);
+export default function GestionComercio({
+  searchQuery,
+  statusFilter,
+}: GestionFilters) {
+  const { stores, handleStoreStatusChange, loadError } = useAdminAccounts();
   const [pendingAction, setPendingAction] = useState<{
     id: string;
     action: "suspend" | "reactivate";
   } | null>(null);
   const [statusUpdating, setStatusUpdating] = useState(false);
 
-  const [snapshot, setSnapshot] = useState<{
-    stores: ManagedAccount[] | null;
-    offers: OfertaConComercio[] | null;
-  }>({
-    stores: null,
-    offers: null,
-  });
+  const [snapshot, setSnapshot] = useState<ManagedAccount[] | null>(null);
+
+  const [selectedRowId, setSelectedRowId] = useState<string | null>(null);
 
   useEffect(() => {
-    setSnapshot({ stores, offers });
-  }, [stores, offers]);
+    setSnapshot(stores);
+  }, [stores]);
 
-  const selectedOffers = useMemo(() => {
-    if (!selectedStore || !snapshot.offers) return [];
-    return snapshot.offers.filter(
-      (offer) => offer.data.id_comercio === selectedStore,
-    );
-  }, [selectedStore, snapshot.offers]);
+  const visibleStores = useMemo(
+    () =>
+      filterGestionRows(
+        snapshot,
+        { searchQuery, statusFilter },
+        (store) =>
+          [store.id, store.displayName, store.email, store.ruc, store.address]
+            .filter(Boolean)
+            .join(" "),
+        (store) => store.status,
+      ),
+    [snapshot, searchQuery, statusFilter],
+  );
+  const selectedStore = visibleStores?.find(
+    (store) => store.id === selectedRowId,
+  );
 
-  const selectedStoreData = useMemo(() => {
-    if (!selectedStore || !snapshot.stores) return null;
-    return snapshot.stores.find((store) => store.id === selectedStore) ?? null;
-  }, [selectedStore, snapshot.stores]);
+  const storeColumns: GestionTableColumn<ManagedAccount>[] = [
+    {
+      header: "ID",
+      cell: (store) => `${store.id.slice(0, 9)}…`,
+      cellClassName: "static-cell",
+    },
+    { header: "RUC", cell: (store) => store.ruc, cellClassName: "static-cell" },
+    {
+      header: "Dirección",
+      cell: (store) => store.address,
+      cellClassName: "static-cell",
+    },
+    {
+      header: "Nombre de comercio",
+      cell: (store) => store.displayName,
+      cellClassName: "static-cell",
+    },
+    {
+      header: "Estado",
+      cell: (store) => (
+        <div
+          title={store.status.charAt(0).toUpperCase() + store.status.slice(1)}
+          className={`cell-status cell-status-${store.status}`}
+        />
+      ),
+      cellClassName: "static-cell",
+    },
+    {
+      header: "Acciones",
+      headerClassName: "centered-cell",
+      cell: (store) => (
+        <button
+          type="button"
+          className={`gestion-table-button ${store.status === "suspendida" ? "gestion-table-button-success" : "gestion-table-button-dangerous"}`}
+          onClick={() =>
+            setPendingAction({
+              id: store.id,
+              action: store.status === "suspendida" ? "reactivate" : "suspend",
+            })
+          }
+        >
+          {store.status === "suspendida" ? "Reactivar" : "Suspender"}
+        </button>
+      ),
+      cellClassName: "static-cell actions-cell",
+    },
+  ];
 
   async function confirmStoreStatusChange() {
     if (!pendingAction) return;
@@ -54,136 +102,66 @@ export default function GestionComercio() {
       const nextStatus =
         pendingAction.action === "suspend" ? "suspendida" : "activa";
       await handleStoreStatusChange(pendingAction.id, nextStatus);
-      setSnapshot((current) => ({
-        ...current,
-        stores:
-          current.stores?.map((store) =>
+      setSnapshot(
+        (current) =>
+          current?.map((store) =>
             store.id === pendingAction.id
               ? { ...store, status: nextStatus }
               : store,
           ) ?? null,
-      }));
+      );
     } finally {
       setPendingAction(null);
       setStatusUpdating(false);
     }
   }
 
+  if (loadError) {
+    return (
+      <p className="error" role="alert">
+        {loadError}
+      </p>
+    );
+  }
+
   return (
     <>
-      <table className="tabla-main">
-        <thead>
-          <tr>
-            <th>ID</th>
-            <th>RUC</th>
-            <th>Dirección</th>
-            <th>Nombre de comercio</th>
-            <th>Estado</th>
-            <th className="centered-cell">Acciones</th>
-          </tr>
-        </thead>
-        <tbody>
-          {snapshot.stores === null ? (
-            <tr>
-              <td colSpan={3}>…</td>
-            </tr>
-          ) : (
-            snapshot.stores.map((store) => (
-              <tr
-                key={store.id}
-                onClick={() => setSelectedStore(store.id)}
-                className={
-                  selectedStore === store.id ? "gestion-row-selected" : ""
-                }
-              >
-                <td className="static-cell">{store.id}</td>
-                <td className="static-cell">{store.ruc}</td>
-                <td className="static-cell">{store.address}</td>
-                <td className="static-cell">{store.displayName}</td>
-                <td className="static-cell">
-                  {/* ESTADO */}
-                  <div
-                    title={
-                      store.status.charAt(0).toUpperCase() +
-                      store.status.slice(1)
-                    }
-                    className={`cell-status cell-status-${store.status}`}
-                  ></div>
-                </td>
-                <td className="static-cell actions-cell">
-                  {/* BOTONES DE ACCION PARA EL ADMIN */}
-                  <button
-                    type="button"
-                    className={`gestion-table-button ${store.status === "suspendida" ? "gestion-table-button-success" : "gestion-table-button-dangerous"}`}
-                    onClick={() =>
-                      setPendingAction({
-                        id: store.id,
-                        action:
-                          store.status === "suspendida"
-                            ? "reactivate"
-                            : "suspend",
-                      })
-                    }
-                  >
-                    {store.status === "suspendida" ? "Reactivar" : "Suspender"}
-                  </button>
-                </td>
-              </tr>
-            ))
-          )}
-        </tbody>
-      </table>
+      <BaseGestionTable
+        columns={storeColumns}
+        rows={visibleStores}
+        rowKey={(store) => store.id}
+        selectedRowKey={selectedRowId ?? undefined}
+        loadingMessage="…"
+        emptyMessage={
+          searchQuery.trim() || statusFilter !== ALL_GESTION_STATUSES
+            ? "No hay comercios que coincidan con los filtros."
+            : "No hay comercios registrados."
+        }
+        onRowClick={(row) => setSelectedRowId(row.id)}
+      />
 
-      <div className="gestion-reservas">
-        {selectedStoreData ? (
-          <strong className="gestion-reservas-header">
-            Ofertas de {selectedStoreData.displayName}
-          </strong>
-        ) : (
-          <strong>Selecciona un comercio</strong>
-        )}
-
-        <table className="tabla-secundaria">
-          <thead>
-            <tr>
-              {SECONDARY_TABLE_HEADERS.map((item) => (
-                <th key={item}>{item}</th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {selectedStore === null ? (
-              <tr>
-                <td colSpan={SECONDARY_TABLE_HEADERS.length}>
-                  No hay un comercio seleccionado.
-                </td>
-              </tr>
-            ) : selectedOffers.length === 0 ? (
-              <tr>
-                <td colSpan={SECONDARY_TABLE_HEADERS.length}>
-                  Este comercio no tiene ofertas registradas.
-                </td>
-              </tr>
-            ) : (
-              selectedOffers.map((offer) => (
-                <tr key={offer.id}>
-                  <td>{offer.id}</td>
-                  <td>{offer.data.nombre_producto}</td>
-                  <td>
-                    {offer.data.precio_oferta.toLocaleString("es-ES", {
-                      style: "currency",
-                      currency: "EUR",
-                    })}
-                  </td>
-                  <td>{offer.data.cantidad_disponible}</td>
-                  <td>{offer.data.fecha_limite.toLocaleString()}</td>
-                  <td>{offer.data.estado}</td>
-                </tr>
-              ))
-            )}
-          </tbody>
-        </table>
-      </div>
+      {selectedStore && (
+        <GestionDetailPanel
+          title="Información del comercio"
+          onClose={() => setSelectedRowId(null)}
+          fields={[
+            { label: "ID", value: selectedRowId },
+            { label: "Nombre", value: selectedStore.displayName },
+            { label: "RUC", value: selectedStore.ruc },
+            { label: "Correo", value: selectedStore.email },
+            { label: "Dirección", value: selectedStore.address },
+            { label: "Estado", value: selectedStore.status },
+            {
+              label: "Fecha de creación",
+              value: selectedStore.createdAt?.toLocaleString("es-PE"),
+            },
+            {
+              label: "Última actividad",
+              value: selectedStore.lastActiveAt.toLocaleString("es-PE"),
+            },
+          ]}
+        />
+      )}
 
       {pendingAction && (
         <ConfirmDialog
