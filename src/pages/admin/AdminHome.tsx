@@ -6,7 +6,6 @@ import AdminSidebar, {
 import AdminResumen from "../../components/admin/AdminResumen";
 import AdminEstadistica from "../../components/admin/AdminEstadistica";
 import AdminRoute from "../../components/admin/AdminRoute";
-import AdminNuevos from "../../components/admin/AdminNuevos";
 
 const AdminGestion = lazy(() => import("../../components/admin/AdminGestion"));
 
@@ -57,7 +56,6 @@ export default function AdminHome() {
 
   const sections = {
     resumen: <AdminResumen key="resumen" />,
-    nuevos: <AdminNuevos key="nuevos" />,
     consumidor: <AdminGestion key="consumidor" section="consumidor" />,
     comercio: <AdminGestion key="comercio" section="comercio" />,
     reservas: <AdminGestion key="reservas" section="reservas" />,

@@ -23,6 +23,7 @@ import type {
   ProductApplication,
   ProductCatalogApplication,
   ProductManagementApplication,
+  PurchaseAdminQueryApplication,
   ProfileEditingApplication,
   ProfileOnboardingApplication,
   ReservationApplication,
@@ -41,6 +42,7 @@ const ProductContext = createContext<ProductApplication | null>(null)
 const OfferContext = createContext<OfferApplication | null>(null)
 const AccountContext = createContext<AccountApplication | null>(null)
 const ReservationContext = createContext<ReservationApplication | null>(null)
+const PurchaseContext = createContext<PurchaseAdminQueryApplication | null>(null)
 const AuthenticationContext = createContext<AuthenticationApplication | null>(null)
 const UserProfileContext = createContext<UserProfileApplication | null>(null)
 
@@ -56,11 +58,13 @@ export function ApplicationProvider({
       <OfferContext.Provider value={application.offers}>
         <AccountContext.Provider value={application.accounts}>
           <ReservationContext.Provider value={application.reservations}>
-            <AuthenticationContext.Provider value={application.authentication}>
-              <UserProfileContext.Provider value={application.userProfiles}>
-                {children}
-              </UserProfileContext.Provider>
-            </AuthenticationContext.Provider>
+            <PurchaseContext.Provider value={application.purchases}>
+              <AuthenticationContext.Provider value={application.authentication}>
+                <UserProfileContext.Provider value={application.userProfiles}>
+                  {children}
+                </UserProfileContext.Provider>
+              </AuthenticationContext.Provider>
+            </PurchaseContext.Provider>
           </ReservationContext.Provider>
         </AccountContext.Provider>
       </OfferContext.Provider>
@@ -156,6 +160,10 @@ export function useReservationHistory(): ReservationHistoryApplication {
 
 export function useReservationAdmin(): ReservationAdminApplication {
   return useReservations()
+}
+
+export function usePurchaseAdminQuery(): PurchaseAdminQueryApplication {
+  return useRequiredApplication(PurchaseContext, 'A purchase administration hook')
 }
 
 export function useCurrentUserQuery(): CurrentUserQueryApplication {

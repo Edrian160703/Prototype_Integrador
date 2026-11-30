@@ -1,5 +1,6 @@
 import useAdminAccounts from '../../hooks/useAdminAccounts'
 import useAdminOffers from '../../hooks/useAdminOffers'
+import useAdminPurchases from '../../hooks/useAdminPurchases'
 import useAdminReservations from '../../hooks/useAdminReservations'
 import AdminBarChart, { type DailyChartValue } from './AdminBarChart'
 
@@ -40,6 +41,7 @@ function sumCounts(days: DailyChartValue[]): number {
 export default function AdminEstadistica() {
   const { reservations, loadError: reservationsError } = useAdminReservations()
   const { offers, loadError: offersError } = useAdminOffers()
+  const { purchases, loadError: purchasesError } = useAdminPurchases()
   const {
     users,
     stores,
@@ -48,6 +50,7 @@ export default function AdminEstadistica() {
 
   const reservationDays = countByDay(reservations, (reservation) => reservation.fecha_reserva)
   const offerDays = countByDay(offers, (offer) => offer.data.createdAt)
+  const purchaseDays = countByDay(purchases, (purchase) => purchase.fecha_compra)
   const userDays = countByDay(users, (user) => user.createdAt)
   const storeDays = countByDay(stores, (store) => store.createdAt)
   const usersTotal = sumCounts(userDays)
@@ -73,6 +76,14 @@ export default function AdminEstadistica() {
           total={sumCounts(offerDays)}
           isLoading={offers === null}
           error={offersError}
+        />
+        <AdminBarChart
+          title="Compras en los últimos 7 días"
+          description="Compras por día"
+          days={purchaseDays}
+          total={sumCounts(purchaseDays)}
+          isLoading={purchases === null}
+          error={purchasesError}
         />
       </div>
 

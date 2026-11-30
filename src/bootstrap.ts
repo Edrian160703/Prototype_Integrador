@@ -2,6 +2,7 @@ import { createAccountServices } from './composition/createAccountServices'
 import { createAuthenticationService } from './composition/createAuthenticationService'
 import { createOfferServices } from './composition/createOfferServices'
 import { createProductServices } from './composition/createProductServices'
+import { createPurchaseServices } from './composition/createPurchaseServices'
 import { createReservationServices } from './composition/createReservationServices'
 import { createUserProfileService } from './composition/createUserProfileService'
 import type { ApplicationServices } from './application/contracts'
@@ -39,6 +40,7 @@ export function createFoodBackApplication(): ApplicationServices {
       purchases: repositories.purchases,
       payments: new SimulatedPaymentGateway(idGenerator),
     }),
+    purchases: createPurchaseServices(repositories.purchases),
     authentication: createAuthenticationService({
       auth: authGateway,
       profiles: repositories.userProfiles,

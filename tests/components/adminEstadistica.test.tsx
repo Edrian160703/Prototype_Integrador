@@ -7,6 +7,8 @@ const mocks = vi.hoisted(() => ({
   reservationsError: null as string | null,
   offers: null as null | Array<{ data: { createdAt?: Date } }>,
   offersError: null as string | null,
+  purchases: null as null | Array<{ fecha_compra: Date }>,
+  purchasesError: null as string | null,
   users: null as null | Array<{ createdAt?: Date }>,
   stores: null as null | Array<{ createdAt?: Date }>,
   accountsError: null as string | null,
@@ -21,6 +23,13 @@ vi.mock('../../src/hooks/useAdminReservations', () => ({
 
 vi.mock('../../src/hooks/useAdminOffers', () => ({
   default: () => ({ offers: mocks.offers, loadError: mocks.offersError }),
+}))
+
+vi.mock('../../src/hooks/useAdminPurchases', () => ({
+  default: () => ({
+    purchases: mocks.purchases,
+    loadError: mocks.purchasesError,
+  }),
 }))
 
 vi.mock('../../src/hooks/useAdminAccounts', () => ({
@@ -45,6 +54,8 @@ beforeEach(() => {
   mocks.reservationsError = null
   mocks.offers = []
   mocks.offersError = null
+  mocks.purchases = []
+  mocks.purchasesError = null
   mocks.users = []
   mocks.stores = []
   mocks.accountsError = null
@@ -64,6 +75,11 @@ describe('AdminEstadistica', () => {
       { data: { createdAt: relativeDate(-6) } },
       { data: { createdAt: relativeDate(-7) } },
       { data: {} },
+    ]
+    mocks.purchases = [
+      { fecha_compra: relativeDate(0) },
+      { fecha_compra: relativeDate(-6) },
+      { fecha_compra: relativeDate(-7) },
     ]
     mocks.users = [
       { createdAt: relativeDate(0) },
@@ -88,24 +104,31 @@ describe('AdminEstadistica', () => {
     })
     expect(offerChart.getAttribute('aria-label')).toContain('Total: 2.')
 
+    const purchaseChart = screen.getByRole('img', {
+      name: /Compras por día en los últimos 7 días/,
+    })
+    expect(purchaseChart.getAttribute('aria-label')).toContain('Total: 2.')
+
     expect(screen.getByRole('group', { name: 'Comercios registrados: 1' })).toBeTruthy()
     expect(screen.getByRole('group', { name: 'Consumidores registrados: 1' })).toBeTruthy()
   })
 
-  it('shows loading and errors for reservations, offers, and accounts', () => {
+  it('shows loading and errors for reservations, offers, purchases, and accounts', () => {
     mocks.reservations = null
     mocks.offers = null
+    mocks.purchases = null
     mocks.users = null
     mocks.stores = null
     const { rerender } = render(<AdminEstadistica />)
 
-    expect(screen.getAllByRole('status')).toHaveLength(3)
+    expect(screen.getAllByRole('status')).toHaveLength(4)
 
     mocks.reservationsError = 'Error de reservas'
     mocks.offersError = 'Error de ofertas'
+    mocks.purchasesError = 'Error de compras'
     mocks.accountsError = 'Error de cuentas'
     rerender(<AdminEstadistica />)
 
-    expect(screen.getAllByRole('alert')).toHaveLength(3)
+    expect(screen.getAllByRole('alert')).toHaveLength(4)
   })
 })
