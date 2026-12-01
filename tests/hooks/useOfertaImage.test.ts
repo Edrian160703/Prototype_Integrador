@@ -30,6 +30,47 @@ describe('useOfertaImage', () => {
     expect(onImageChange).toHaveBeenLastCalledWith(result.current.imagePreview)
   })
 
+  it('rechaza una imagen cuando no coincide con el nombre del producto', async () => {
+    const onImageChange = vi.fn()
+    const scanner = vi.fn().mockResolvedValue({
+      ...FOOD,
+      matchesProductName: false,
+      matchConfidence: 0.95,
+    })
+    const { result } = renderHook(() => useOfertaImage(onImageChange, scanner, 'Gaseosa'))
+
+    await act(() => result.current.handleFileChange(fileEvent(new File(['x'], 'pan.png', { type: 'image/png' }))))
+
+    expect(scanner).toHaveBeenCalledWith(expect.any(File), 'Gaseosa')
+    expect(result.current.imageError).toBe('El nombre y la imagen no son lo mismo')
+    expect(result.current.imagePreview).toBe('')
+    expect(onImageChange).toHaveBeenLastCalledWith('')
+  })
+
+  it('revalida el nombre si cambia después de aceptar la imagen', async () => {
+    const onImageChange = vi.fn()
+    const scanner = vi.fn()
+      .mockResolvedValueOnce({ ...FOOD, matchesProductName: true, matchConfidence: 0.9 })
+      .mockResolvedValueOnce({ ...FOOD, matchesProductName: false, matchConfidence: 0.9 })
+    const { result, rerender } = renderHook(
+      ({ name }) => useOfertaImage(onImageChange, scanner, name),
+      { initialProps: { name: 'Pan' } },
+    )
+
+    await act(() => result.current.handleFileChange(fileEvent(new File(['x'], 'pan.png', { type: 'image/png' }))))
+    rerender({ name: 'Yogur' })
+
+    let matches = true
+    await act(async () => {
+      matches = await result.current.verifyProductName('Yogur')
+    })
+
+    expect(matches).toBe(false)
+    expect(scanner).toHaveBeenLastCalledWith(expect.any(File), 'Yogur')
+    expect(result.current.imageError).toBe('El nombre y la imagen no son lo mismo')
+    expect(result.current.imagePreview).toBe('')
+  })
+
   it('rechaza una imagen que no es comida', async () => {
     const onImageChange = vi.fn()
     const scanner = vi.fn().mockResolvedValue(NOT_FOOD)

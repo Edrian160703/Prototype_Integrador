@@ -38,6 +38,16 @@ const oferta: OwnedOferta = {
 }
 
 describe('MisPublicaciones', () => {
+  it('shows the original price struck through above the offer price', async () => {
+    getOffers.mockResolvedValue([oferta])
+    render(<MisPublicaciones uid="store-1" />)
+
+    await screen.findByText('Pan del día')
+
+    expect(screen.getByText(/S\/\s*12\.00/)).toHaveProperty('tagName', 'DEL')
+    expect(screen.getByText(/S\/\s*8\.00/)).toHaveProperty('tagName', 'STRONG')
+  })
+
   it('cancela la confirmación sin eliminar la publicación', async () => {
     getOffers.mockResolvedValue([oferta])
     render(<MisPublicaciones uid="store-1" />)

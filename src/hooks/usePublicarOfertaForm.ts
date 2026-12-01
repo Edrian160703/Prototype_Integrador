@@ -1,10 +1,20 @@
-import { useState } from 'react'
+import { useState, type FormEvent } from 'react'
 import useOfertaImage from './useOfertaImage'
 import useExpirationEvidenceImage from './useExpirationEvidenceImage'
 import useOfertaSchedule from './useOfertaSchedule'
 import useOfertaSubmission from './useOfertaSubmission'
 import { DESCRIPCION_MAX } from '../utils/ofertaForm'
 import { calculateOfertaDiscount } from '../utils/ofertaDiscount'
+import {
+  currentDateOnly,
+  currentLocalDateTime,
+  isValidDateOnly,
+} from '../utils/dateOnly'
+import {
+  DEADLINE_AFTER_EXPIRATION_ERROR,
+  DEADLINE_NOT_FUTURE_ERROR,
+  EXPIRED_PRODUCT_DATE_ERROR,
+} from '../utils/validateOfertaForm'
 import type {
   OfertaFormValidationContext,
   OfertaFormValues,
@@ -54,18 +64,18 @@ export default function usePublicarOfertaForm() {
     handleFileChange,
     handleUrlChange,
     handlePreviewError,
+    verifyProductName,
     switchImageMode,
     removeImage,
     resetImage,
-  } = useOfertaImage((value) => updateField('imagen_url', value))
+  } = useOfertaImage(
+    (value) => updateField('imagen_url', value),
+    undefined,
+    form.nombre_producto,
+  )
   const expirationEvidence = useExpirationEvidenceImage(form.fecha_vencimiento)
 
   const getValidationContext = (): OfertaFormValidationContext => {
-    const now = new Date()
-    const ahoraLocal = new Date(now.getTime() - now.getTimezoneOffset() * 60_000)
-      .toISOString()
-      .slice(0, 16)
-
     return {
       horarioInicio,
       horarioFin,
@@ -74,7 +84,7 @@ export default function usePublicarOfertaForm() {
       fechaAnio,
       fechaHora,
       imageMode,
-      ahoraLocal,
+      ahoraLocal: currentLocalDateTime(),
     }
   }
 
@@ -84,6 +94,19 @@ export default function usePublicarOfertaForm() {
     getPublicationImages,
     onPublished: resetForm,
   })
+  const todayDateOnly = currentDateOnly()
+  const expirationDateError = isValidDateOnly(form.fecha_vencimiento)
+    && form.fecha_vencimiento < todayDateOnly
+    ? EXPIRED_PRODUCT_DATE_ERROR
+    : submission.errors.fecha_vencimiento
+  const deadlineDate = form.fecha_limite.slice(0, 10)
+  const deadlineDateError = isValidDateOnly(form.fecha_vencimiento)
+    && isValidDateOnly(deadlineDate)
+    && deadlineDate >= form.fecha_vencimiento
+    ? DEADLINE_AFTER_EXPIRATION_ERROR
+    : form.fecha_limite && form.fecha_limite <= currentLocalDateTime()
+      ? DEADLINE_NOT_FUTURE_ERROR
+      : submission.errors.fecha_limite
 
   function getPublicationImages(expectedDate: string): OfertaPublicationImages | null {
     if (
@@ -131,6 +154,13 @@ export default function usePublicarOfertaForm() {
     submission.clearStatus()
   }
 
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    const productName = form.nombre_producto.trim()
+    if (foodImage && productName && !(await verifyProductName(productName))) return
+    await submission.handleSubmit(event)
+  }
+
   return {
     form,
     horarioInicio,
@@ -139,7 +169,12 @@ export default function usePublicarOfertaForm() {
     fechaMes,
     fechaAnio,
     fechaHora,
-    errors: submission.errors,
+    errors: {
+      ...submission.errors,
+      fecha_limite: deadlineDateError,
+      fecha_vencimiento: expirationDateError,
+    },
+    todayDateOnly,
     imageMode,
     imagePreview,
     foodImageSelected: Boolean(foodImage),
@@ -171,6 +206,6 @@ export default function usePublicarOfertaForm() {
     removeImage,
     removeExpirationImage: expirationEvidence.removeImage,
     resetForm,
-    handleSubmit: submission.handleSubmit,
+    handleSubmit,
   }
 }

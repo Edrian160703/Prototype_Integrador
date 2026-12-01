@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ChangeEvent } from 'react'
 import type { OfertaImageMode } from '../utils/ofertaForm'
 import {
   isTransientAiError,
+  PRODUCT_NAME_MATCH_CONFIDENCE_MIN,
   rejectionMessage,
   scanFoodImage,
   type FoodImageScanner,
@@ -31,6 +32,7 @@ async function fetchImageBlob(url: string): Promise<Blob> {
 export default function useOfertaImage(
   onImageChange: (value: string) => void,
   scanner: FoodImageScanner = scanFoodImage,
+  productName = '',
 ) {
   const [imageMode, setImageMode] = useState<OfertaImageMode>('upload')
   const [imagePreview, setImagePreview] = useState('')
@@ -41,6 +43,10 @@ export default function useOfertaImage(
   const fileInputRef = useRef<HTMLInputElement>(null)
   const requestId = useRef(0)
   const urlTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+  const verifiedImage = useRef<Blob | null>(null)
+  const verifiedProductName = useRef('')
+  const productNameRef = useRef(productName)
+  productNameRef.current = productName
 
   useEffect(() => () => clearTimeout(urlTimer.current), [])
 
@@ -56,21 +62,46 @@ export default function useOfertaImage(
   }
 
   const rejectImage = (message: string) => {
+    verifiedImage.current = null
+    verifiedProductName.current = ''
     setImagePreview('')
     setSelectedImage(null)
     onImageChange('')
     setImageError(message)
   }
 
-  /** Escanea con IA. Devuelve true solo si la imagen es un producto alimenticio. */
-  const verifyFood = async (blob: Blob, id: number): Promise<boolean> => {
+  /** Escanea con IA y, cuando hay nombre, confirma que corresponda a lo visible. */
+  const verifyFood = async (
+    blob: Blob,
+    id: number,
+    expectedName = productNameRef.current,
+  ): Promise<boolean> => {
+    const trimmedName = expectedName.trim()
     setScanning(true)
     try {
-      const result = await scanner(blob)
+      const result = await scanner(blob, trimmedName || undefined)
       if (id !== requestId.current) return false
       if (!result.isFood) {
         rejectImage(rejectionMessage(result))
         return false
+      }
+      if (trimmedName) {
+        if (
+          result.matchesProductName === false &&
+          (result.matchConfidence ?? 0) >= PRODUCT_NAME_MATCH_CONFIDENCE_MIN
+        ) {
+          rejectImage('El nombre y la imagen no son lo mismo')
+          return false
+        }
+        if (
+          result.matchesProductName !== true ||
+          (result.matchConfidence ?? 0) < PRODUCT_NAME_MATCH_CONFIDENCE_MIN
+        ) {
+          rejectImage('No pudimos confirmar que el nombre y la imagen coincidan. Intenta con otra imagen más clara.')
+          return false
+        }
+        verifiedImage.current = blob
+        verifiedProductName.current = trimmedName
       }
       return true
     } catch (error) {
@@ -88,6 +119,22 @@ export default function useOfertaImage(
     }
   }
 
+  const verifyProductName = async (name: string): Promise<boolean> => {
+    const trimmedName = name.trim()
+    if (!selectedImage || !trimmedName) return false
+    if (
+      verifiedImage.current === selectedImage &&
+      verifiedProductName.current === trimmedName
+    ) {
+      return true
+    }
+
+    cancelPending()
+    const id = requestId.current
+    setImageError('')
+    return verifyFood(selectedImage, id, trimmedName)
+  }
+
   const handleFileChange = async (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0]
     if (!file) return
@@ -97,6 +144,8 @@ export default function useOfertaImage(
     setImageError('')
     setImagePreview('')
     setSelectedImage(null)
+    verifiedImage.current = null
+    verifiedProductName.current = ''
     onImageChange('')
 
     if (!ALLOWED_TYPES.includes(file.type)) {
@@ -112,7 +161,7 @@ export default function useOfertaImage(
 
     try {
       const dataUrl = await readFileAsDataUrl(file)
-      if (!(await verifyFood(file, id))) {
+      if (!(await verifyFood(file, id, productNameRef.current))) {
         if (id === requestId.current) clearSelectedFile()
         return
       }
@@ -136,7 +185,7 @@ export default function useOfertaImage(
       return
     }
     if (id !== requestId.current) return
-    if (await verifyFood(blob, id)) {
+    if (await verifyFood(blob, id, productNameRef.current)) {
       setImagePreview(url)
       setSelectedImage(blob)
       onImageChange(url)
@@ -150,6 +199,8 @@ export default function useOfertaImage(
     setImageError('')
     setImagePreview('')
     setSelectedImage(null)
+    verifiedImage.current = null
+    verifiedProductName.current = ''
     onImageChange('')
 
     const trimmed = value.trim()
@@ -168,6 +219,8 @@ export default function useOfertaImage(
     setImageError('')
     setImagePreview('')
     setSelectedImage(null)
+    verifiedImage.current = null
+    verifiedProductName.current = ''
     setUrlInput('')
     onImageChange('')
     clearSelectedFile()
@@ -177,6 +230,8 @@ export default function useOfertaImage(
     cancelPending()
     setImagePreview('')
     setSelectedImage(null)
+    verifiedImage.current = null
+    verifiedProductName.current = ''
     setImageError('')
     setUrlInput('')
     onImageChange('')
@@ -187,6 +242,8 @@ export default function useOfertaImage(
     cancelPending()
     setImagePreview('')
     setSelectedImage(null)
+    verifiedImage.current = null
+    verifiedProductName.current = ''
     setImageError('')
     setUrlInput('')
     clearSelectedFile()
@@ -202,6 +259,7 @@ export default function useOfertaImage(
     fileInputRef,
     handleFileChange,
     handleUrlChange,
+    verifyProductName,
     handlePreviewError: () => rejectImage('No se pudo cargar la vista previa. Verifica el archivo o la URL.'),
     switchImageMode,
     removeImage,

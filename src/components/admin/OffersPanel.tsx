@@ -185,10 +185,12 @@ export default function OffersPanel({ offers }: { offers: OfertaConComercio[] })
                     </td>
                     <td>{offer.comercio?.businessName || "Comercio FoodBack"}</td>
                     <td>
-                      <p className="account-name">{formatCurrency(offer.data.precio_oferta)}</p>
-                      {offer.data.precio_original !== offer.data.precio_oferta && (
-                        <p className="account-email">{formatCurrency(offer.data.precio_original)}</p>
+                      {offer.data.precio_original > offer.data.precio_oferta && (
+                        <p className="account-email">
+                          <del>{formatCurrency(offer.data.precio_original)}</del>
+                        </p>
                       )}
+                      <p className="account-name">{formatCurrency(offer.data.precio_oferta)}</p>
                     </td>
                     <td>{offer.data.cantidad_disponible}</td>
                     <td>{formatDate(offer.data.fecha_limite)}</td>
