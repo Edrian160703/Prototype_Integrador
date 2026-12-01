@@ -1,4 +1,6 @@
 import type { MouseEvent } from 'react'
+import Icon from './Icon'
+import { formatPEN } from '../utils/currency'
 
 interface ReservaModalProps {
   open: boolean
@@ -36,9 +38,9 @@ export default function ReservaModal({ open, onClose, image, title, place, dista
             <h2>{title}</h2>
             <div className="reserva-window-place">
               <span>{place}</span>
-              <span>📍 {distance}</span>
+              <span><Icon name="location" size={16} /> {distance}</span>
             </div>
-            <div className="reserva-window-price">S/ {price}</div>
+            <div className="reserva-window-price">{formatPEN(Number(price))}</div>
           </div>
 
           <div className="reserva-window-body" />

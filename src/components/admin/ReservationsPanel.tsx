@@ -3,6 +3,7 @@ import type { EstadoReserva, ReservaDocument } from '../../types/reserva'
 import { countAdminStatuses, filterAdminItems, paginateAdminItems } from '../../utils/adminPanelData'
 import { formatRelative } from '../../utils/adminFormatters'
 import ConfirmDialog from './ConfirmDialog'
+import Icon from '../Icon'
 
 const STATUSES: readonly EstadoReserva[] = ['pendiente', 'confirmada', 'cancelada']
 const STATUS_LABELS: Record<EstadoReserva, string> = {
@@ -25,6 +26,7 @@ interface ReservationsPanelProps {
   initialReservations: ReservaDocument[]
   onStatusChange: (id: string, status: EstadoReserva) => Promise<void>
   onDelete: (id: string) => Promise<void>
+  onReservationsChange?: (reservations: ReservaDocument[]) => void
 }
 
 function matchesDateRange(date: Date, from: string, to: string): boolean {
@@ -39,6 +41,7 @@ export default function ReservationsPanel({
   initialReservations,
   onStatusChange,
   onDelete,
+  onReservationsChange,
 }: ReservationsPanelProps) {
   const [reservations, setReservations] = useState(initialReservations)
   const [query, setQuery] = useState('')
@@ -87,18 +90,20 @@ export default function ReservationsPanel({
     try {
       if (pending.type === 'delete') {
         await onDelete(pending.reservation.id_reserva)
-        setReservations((current) =>
-          current.filter((reservation) => reservation.id_reserva !== pending.reservation.id_reserva),
+        const updatedReservations = reservations.filter(
+          (reservation) => reservation.id_reserva !== pending.reservation.id_reserva,
         )
+        setReservations(updatedReservations)
+        onReservationsChange?.(updatedReservations)
       } else {
         await onStatusChange(pending.reservation.id_reserva, pending.status)
-        setReservations((current) =>
-          current.map((reservation) =>
-            reservation.id_reserva === pending.reservation.id_reserva
-              ? { ...reservation, estado_reserva: pending.status }
-              : reservation,
-          ),
+        const updatedReservations = reservations.map((reservation) =>
+          reservation.id_reserva === pending.reservation.id_reserva
+            ? { ...reservation, estado_reserva: pending.status }
+            : reservation,
         )
+        setReservations(updatedReservations)
+        onReservationsChange?.(updatedReservations)
       }
       setPending(null)
     } catch (error) {
@@ -122,7 +127,7 @@ export default function ReservationsPanel({
         {STATUSES.map((status) => (
           <div className="stat-card" key={status}>
             <span className="stat-icon" aria-hidden="true">
-              {status === 'pendiente' ? '🕓' : status === 'confirmada' ? '🟢' : '🔴'}
+              <Icon name={status === 'pendiente' ? 'clock' : status === 'confirmada' ? 'checkCircle' : 'circleX'} />
             </span>
             <div>
               <p className="stat-value">{counts.get(status)}</p>
@@ -131,7 +136,7 @@ export default function ReservationsPanel({
           </div>
         ))}
         <div className="stat-card">
-          <span className="stat-icon" aria-hidden="true">📋</span>
+          <span className="stat-icon" aria-hidden="true"><Icon name="clipboard" /></span>
           <div>
             <p className="stat-value">{reservations.length}</p>
             <p className="stat-label">Total de reservas</p>
@@ -141,9 +146,10 @@ export default function ReservationsPanel({
 
       <div className="admin-panel">
         <div className="admin-toolbar">
-          <div className="search-field">
-            <span aria-hidden="true">🔍</span>
+          <div className="search-field" role="search">
+            <span aria-hidden="true"><Icon name="search" /></span>
             <input
+              type="search"
               aria-label="Buscar reservas"
               value={query}
               onChange={(event) => updateFilter(setQuery)(event.target.value)}
@@ -238,7 +244,7 @@ export default function ReservationsPanel({
                           aria-label={`Cancelar reserva ${reservation.id_reserva}`}
                           onClick={() => requestStatus(reservation, 'cancelada')}
                         >
-                          ↩
+                          <Icon name="close" />
                         </button>
                       )}
                       <button

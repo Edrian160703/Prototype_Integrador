@@ -1,4 +1,5 @@
 import type { CartItem } from '../../types/cart'
+import { formatPEN } from '../../utils/currency'
 
 interface OrderSummaryProps {
   items: CartItem[]
@@ -15,13 +16,13 @@ export default function OrderSummary({ items, total }: OrderSummaryProps) {
             <span className="checkout-summary-name">
               {item.title} <small>× {item.quantity}</small>
             </span>
-            <span>S/ {(item.price * item.quantity).toFixed(2)}</span>
+            <span>{formatPEN(item.price * item.quantity)}</span>
           </li>
         ))}
       </ul>
       <div className="checkout-summary-total">
         <span>Total</span>
-        <strong>S/ {total.toFixed(2)}</strong>
+        <strong>{formatPEN(total)}</strong>
       </div>
     </section>
   )

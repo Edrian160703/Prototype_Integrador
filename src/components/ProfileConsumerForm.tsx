@@ -3,6 +3,7 @@ import { useProfileConsumerForm, PREFERENCE_OPTIONS } from '../hooks/useProfileC
 import { maskDni } from '../utils/dniMask'
 import LockedField from './LockedField'
 import PhoneField from './PhoneField'
+import Icon from './Icon'
 
 interface ProfileConsumerFormProps {
   profile: ConsumerUser
@@ -28,7 +29,7 @@ export default function ProfileConsumerForm({ profile, onSaved }: ProfileConsume
     <form className="profile-form" onSubmit={handleSubmit} noValidate>
       <section className="profile-section" aria-labelledby="consumer-personal-title">
         <header className="profile-section-head">
-          <span className="profile-section-icon" aria-hidden="true">👤</span>
+          <span className="profile-section-icon"><Icon name="person" /></span>
           <div>
             <h2 id="consumer-personal-title">Datos personales</h2>
             <p>Así te identificamos cuando reservas una oferta.</p>
@@ -89,7 +90,7 @@ export default function ProfileConsumerForm({ profile, onSaved }: ProfileConsume
 
       <section className="profile-section" aria-labelledby="consumer-location-title">
         <header className="profile-section-head">
-          <span className="profile-section-icon" aria-hidden="true">📍</span>
+          <span className="profile-section-icon"><Icon name="location" /></span>
           <div>
             <h2 id="consumer-location-title">Ubicación habitual</h2>
             <p>La usamos para mostrarte primero las ofertas más cercanas en San Juan de Lurigancho.</p>
@@ -111,7 +112,7 @@ export default function ProfileConsumerForm({ profile, onSaved }: ProfileConsume
 
       <section className="profile-section" aria-labelledby="consumer-preferences-title">
         <header className="profile-section-head">
-          <span className="profile-section-icon" aria-hidden="true">🍽️</span>
+          <span className="profile-section-icon"><Icon name="restaurant" /></span>
           <div>
             <h2 id="consumer-preferences-title">Preferencias</h2>
             <p>Elige lo que te gustaría encontrar (opcional). Puedes cambiarlo cuando quieras.</p>

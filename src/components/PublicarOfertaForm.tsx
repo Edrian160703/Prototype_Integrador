@@ -4,8 +4,10 @@ import {
   DESCRIPCION_MAX,
   IMAGEN_URL_MAX,
   normalizeDecimalOnBlur,
+  sanitizeDecimalInput,
   NOMBRE_MAX,
 } from '../utils/ofertaForm'
+import Icon from './Icon'
 
 export default function PublicarOfertaForm() {
   const {
@@ -17,9 +19,18 @@ export default function PublicarOfertaForm() {
     fechaAnio,
     fechaHora,
     errors,
+    markOfertaTouched,
+    todayDateOnly,
     imageMode,
     imagePreview,
     imageError,
+    urlInput,
+    imageScanning,
+    expirationImagePreview,
+    expirationImageError,
+    expirationImageAnalyzing,
+    expirationImageValidated,
+    expirationImageInputRef,
     fileInputRef,
     descripcionRestante,
     descuentoValido,
@@ -32,20 +43,31 @@ export default function PublicarOfertaForm() {
     handleHorarioFinChange,
     handleFechaChange,
     handleFileChange,
+    handleExpirationImageChange,
     handleUrlChange,
     handlePreviewError,
     switchImageMode,
     removeImage,
+    removeExpirationImage,
     resetForm,
     handleSubmit,
   } = usePublicarOfertaForm()
+
+  // Todo es obligatorio: foto del producto (verificada por IA), fecha de vencimiento y foto de la
+  // etiqueta que coincida con esa fecha.
+  const missingRequirements = [
+    !form.imagen_url && 'foto del producto verificada por IA',
+    !form.fecha_vencimiento && 'fecha de vencimiento',
+    !expirationImageValidated && 'foto de la etiqueta que coincida con la fecha',
+  ].filter(Boolean) as string[]
+  const canPublish = !imageScanning && !expirationImageAnalyzing && missingRequirements.length === 0
 
   return (
     <form className="oferta-form" onSubmit={handleSubmit} noValidate>
       {/* ---------- Datos del producto ---------- */}
       <section className="profile-section" aria-labelledby="oferta-producto-title">
         <header className="profile-section-head">
-          <span className="profile-section-icon" aria-hidden="true">🥐</span>
+          <span className="profile-section-icon"><Icon name="bakery" /></span>
           <div>
             <h2 id="oferta-producto-title">Datos del producto</h2>
             <p>Describe el excedente que quieres ofrecer a tu comunidad.</p>
@@ -59,6 +81,7 @@ export default function PublicarOfertaForm() {
             value={form.nombre_producto}
             maxLength={NOMBRE_MAX}
             onChange={(event) => updateField('nombre_producto', event.target.value)}
+            disabled={imageScanning}
             placeholder="Ej. Caja sorpresa de panadería"
             aria-invalid={Boolean(errors.nombre_producto)}
           />
@@ -110,7 +133,7 @@ export default function PublicarOfertaForm() {
       {/* ---------- Precio y disponibilidad ---------- */}
       <section className="profile-section" aria-labelledby="oferta-precio-title">
         <header className="profile-section-head">
-          <span className="profile-section-icon" aria-hidden="true">💰</span>
+          <span className="profile-section-icon"><Icon name="money" /></span>
           <div>
             <h2 id="oferta-precio-title">Precio y disponibilidad</h2>
             <p>Define el descuento y cuántas unidades tienes para ofrecer.</p>
@@ -125,8 +148,9 @@ export default function PublicarOfertaForm() {
               type="text"
               inputMode="decimal"
               value={form.precio_original}
-              onChange={(event) => updateField('precio_original', event.target.value)}
+              onChange={(event) => updateField('precio_original', sanitizeDecimalInput(event.target.value))}
               onBlur={(event) => updateField('precio_original', normalizeDecimalOnBlur(event.target.value))}
+              maxLength={6}
               placeholder="Ej. 25.90"
               aria-invalid={Boolean(errors.precio_original)}
             />
@@ -139,8 +163,12 @@ export default function PublicarOfertaForm() {
               type="text"
               inputMode="decimal"
               value={form.precio_oferta}
-              onChange={(event) => updateField('precio_oferta', event.target.value)}
-              onBlur={(event) => updateField('precio_oferta', normalizeDecimalOnBlur(event.target.value))}
+              onChange={(event) => updateField('precio_oferta', sanitizeDecimalInput(event.target.value))}
+              onBlur={(event) => {
+                markOfertaTouched()
+                updateField('precio_oferta', normalizeDecimalOnBlur(event.target.value))
+              }}
+              maxLength={5}
               placeholder="Ej. 12.90"
               aria-invalid={Boolean(errors.precio_oferta)}
             />
@@ -150,7 +178,7 @@ export default function PublicarOfertaForm() {
 
         {descuentoValido && (
           <p className="oferta-descuento-tag">
-            🏷️ {porcentajeDescuento}% de descuento
+            <><Icon name="tag" size={16} /> {porcentajeDescuento}% de descuento</>
           </p>
         )}
 
@@ -163,6 +191,7 @@ export default function PublicarOfertaForm() {
               inputMode="numeric"
               value={form.cantidad_disponible}
               onChange={(event) => updateField('cantidad_disponible', event.target.value.replace(/[^\d]/g, ''))}
+              maxLength={4}
               placeholder="Ej. 8"
               aria-invalid={Boolean(errors.cantidad_disponible)}
             />
@@ -181,7 +210,7 @@ export default function PublicarOfertaForm() {
       {/* ---------- Recojo ---------- */}
       <section className="profile-section" aria-labelledby="oferta-recojo-title">
         <header className="profile-section-head">
-          <span className="profile-section-icon" aria-hidden="true">🕒</span>
+          <span className="profile-section-icon"><Icon name="clock" /></span>
           <div>
             <h2 id="oferta-recojo-title">Recojo del pedido</h2>
             <p>Indica cuándo y hasta qué momento estará disponible esta oferta.</p>
@@ -265,10 +294,79 @@ export default function PublicarOfertaForm() {
         </div>
       </section>
 
+      {/* ---------- Vencimiento ---------- */}
+      <section className="profile-section" aria-labelledby="oferta-vencimiento-title">
+        <header className="profile-section-head">
+          <span className="profile-section-icon"><Icon name="calendar" /></span>
+          <div>
+            <h2 id="oferta-vencimiento-title">Vencimiento del producto</h2>
+            <p>La fecha y la foto de la etiqueta son obligatorias y deben coincidir.</p>
+          </div>
+        </header>
+
+        <div className="field">
+          <label htmlFor="oferta-fecha-vencimiento">Fecha de vencimiento del producto</label>
+          <input
+            id="oferta-fecha-vencimiento"
+            type="date"
+            required
+            min={todayDateOnly}
+            value={form.fecha_vencimiento}
+            onChange={(event) => updateField('fecha_vencimiento', event.target.value)}
+            aria-invalid={Boolean(errors.fecha_vencimiento)}
+          />
+          {errors.fecha_vencimiento && (
+            <span className="field-error">{errors.fecha_vencimiento}</span>
+          )}
+        </div>
+
+        <div className="field oferta-image-field">
+          <label htmlFor="oferta-evidencia-vencimiento">
+            Foto de la etiqueta de vencimiento (JPG, PNG o WEBP, máx. 5 MB)
+          </label>
+          <input
+            id="oferta-evidencia-vencimiento"
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            capture="environment"
+            ref={expirationImageInputRef}
+            onChange={handleExpirationImageChange}
+          />
+        </div>
+
+        {expirationImageAnalyzing && (
+          <span className="field-hint" role="status" aria-live="polite">
+            Verificando fecha de vencimiento con IA…
+          </span>
+        )}
+        {expirationImageValidated && (
+          <span className="field-hint" role="status" aria-live="polite">
+            ✓ La fecha de la etiqueta coincide.
+          </span>
+        )}
+        {expirationImageError && (
+          <span className="field-error" role="alert">{expirationImageError}</span>
+        )}
+
+        {expirationImagePreview && (
+          <div className="oferta-image-preview">
+            <img src={expirationImagePreview} alt="Vista previa de la etiqueta de vencimiento" />
+            <button
+              type="button"
+              className="oferta-image-remove"
+              onClick={removeExpirationImage}
+              aria-label="Quitar foto de vencimiento"
+            >
+              ×
+            </button>
+          </div>
+        )}
+      </section>
+
       {/* ---------- Imagen ---------- */}
       <section className="profile-section" aria-labelledby="oferta-imagen-title">
         <header className="profile-section-head">
-          <span className="profile-section-icon" aria-hidden="true">🖼️</span>
+          <span className="profile-section-icon"><Icon name="image" /></span>
           <div>
             <h2 id="oferta-imagen-title">Imagen del producto</h2>
             <p>Una buena foto aumenta las probabilidades de que reserven tu oferta.</p>
@@ -281,6 +379,7 @@ export default function PublicarOfertaForm() {
             role="tab"
             className={`tab${imageMode === 'upload' ? ' active' : ''}`}
             aria-selected={imageMode === 'upload'}
+            disabled={imageScanning}
             onClick={() => switchImageMode('upload')}
           >
             Subir imagen
@@ -290,6 +389,7 @@ export default function PublicarOfertaForm() {
             role="tab"
             className={`tab${imageMode === 'url' ? ' active' : ''}`}
             aria-selected={imageMode === 'url'}
+            disabled={imageScanning}
             onClick={() => switchImageMode('url')}
           >
             Usar una URL
@@ -302,8 +402,9 @@ export default function PublicarOfertaForm() {
             <input
               id="oferta-imagen-file"
               type="file"
-              accept="image/*"
+              accept="image/jpeg,image/png,image/webp"
               ref={fileInputRef}
+              disabled={imageScanning}
               onChange={handleFileChange}
             />
           </div>
@@ -314,7 +415,8 @@ export default function PublicarOfertaForm() {
               id="oferta-imagen-url"
               type="url"
               maxLength={IMAGEN_URL_MAX}
-              value={form.imagen_url}
+              value={urlInput}
+              disabled={imageScanning}
               onChange={(event) => handleUrlChange(event.target.value)}
               placeholder="https://misitio.com/imagenes/producto.jpg"
               aria-invalid={Boolean(errors.imagen_url)}
@@ -323,7 +425,15 @@ export default function PublicarOfertaForm() {
           </div>
         )}
 
-        {imageError && <span className="field-error">{imageError}</span>}
+        {imageScanning && (
+          <span className="field-hint" role="status" aria-live="polite">
+            Analizando imagen con IA…
+          </span>
+        )}
+        {imageError && <span className="field-error" role="alert">{imageError}</span>}
+        {imageMode === 'upload' && errors.imagen_url && !imageError && (
+          <span className="field-error">{errors.imagen_url}</span>
+        )}
 
         {imagePreview && (
           <div className="oferta-image-preview">
@@ -334,6 +444,11 @@ export default function PublicarOfertaForm() {
       </section>
 
       <div className="profile-actions oferta-actions">
+        {missingRequirements.length > 0 && (
+          <p className="field-hint" role="status" aria-live="polite">
+            Para publicar falta: {missingRequirements.join(', ')}.
+          </p>
+        )}
         <p
           className={`profile-status${status === 'error' ? ' is-error' : status === 'saved' ? ' is-saved' : ''}`}
           role="status"
@@ -345,7 +460,7 @@ export default function PublicarOfertaForm() {
           <button type="button" className="btn btn-outline" onClick={resetForm} disabled={saving}>
             Limpiar formulario
           </button>
-          <button type="submit" className="btn btn-primary btn-publish" disabled={saving}>
+          <button type="submit" className="btn btn-primary btn-publish" disabled={saving || !canPublish}>
             {saving ? 'Publicando...' : 'Publicar oferta'}
           </button>
         </div>

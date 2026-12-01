@@ -11,6 +11,7 @@ import type { LatLngTuple } from 'leaflet'
 import type { FeatureCollection } from 'geojson'
 import L from 'leaflet'
 import { validarUbicacionSJL } from '../utils/validarUbicacion'
+import Icon from './Icon'
 import 'leaflet/dist/leaflet.css'
 
 const centro: LatLngTuple = [-11.98, -77.01]
@@ -388,7 +389,7 @@ export default function MapaNegocio({
             fontWeight: 500,
           }}
         >
-          📍 Ubicación seleccionada:{' '}
+          <><Icon name="location" size={16} /> Ubicación seleccionada:</>{' '}
           {ubicacion[0].toFixed(6)},{' '}
           {ubicacion[1].toFixed(6)}
         </p>

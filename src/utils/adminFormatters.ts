@@ -1,3 +1,5 @@
+import { formatPEN } from './currency'
+
 export function getInitials(name: string): string {
   return (
     name
@@ -20,5 +22,5 @@ export function formatRelative(date: Date): string {
 }
 
 export function formatCurrency(value: number): string {
-  return value.toLocaleString('es-PE', { style: 'currency', currency: 'PEN' })
+  return formatPEN(value)
 }

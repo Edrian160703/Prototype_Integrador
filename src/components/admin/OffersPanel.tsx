@@ -4,7 +4,9 @@ import {
   filterAdminItems,
   paginateAdminItems,
 } from "../../utils/adminPanelData";
+import { isValidDateOnly } from "../../utils/dateOnly";
 import type { OfertaConComercio } from "../../types/oferta";
+import Icon from "../Icon";
 
 type OfferStatus = "vigente" | "vencida" | "agotada";
 type OfferStatusFilter = "todos" | OfferStatus;
@@ -37,6 +39,12 @@ function formatDate(value: Date): string {
     hour: "2-digit",
     minute: "2-digit",
   });
+}
+
+function formatExpirationDate(value?: string): string {
+  if (!value) return "No registrada";
+  if (!isValidDateOnly(value)) return "Fecha no válida";
+  return value.split("-").reverse().join("/");
 }
 
 export default function OffersPanel({ offers }: { offers: OfertaConComercio[] }) {
@@ -94,28 +102,28 @@ export default function OffersPanel({ offers }: { offers: OfertaConComercio[] })
     <div className="admin-panel-wrap">
       <div className="admin-stats">
         <div className="stat-card">
-          <span className="stat-icon" aria-hidden="true">🏷️</span>
+          <span className="stat-icon" aria-hidden="true"><Icon name="tag" /></span>
           <div>
             <p className="stat-value">{offers.length}</p>
             <p className="stat-label">Total de ofertas</p>
           </div>
         </div>
         <div className="stat-card">
-          <span className="stat-icon" aria-hidden="true">🟢</span>
+          <span className="stat-icon" aria-hidden="true"><Icon name="checkCircle" /></span>
           <div>
             <p className="stat-value">{counts.vigente}</p>
             <p className="stat-label">Vigentes</p>
           </div>
         </div>
         <div className="stat-card">
-          <span className="stat-icon" aria-hidden="true">🕓</span>
+          <span className="stat-icon" aria-hidden="true"><Icon name="clock" /></span>
           <div>
             <p className="stat-value">{counts.vencida}</p>
             <p className="stat-label">Vencidas</p>
           </div>
         </div>
         <div className="stat-card">
-          <span className="stat-icon" aria-hidden="true">🔴</span>
+          <span className="stat-icon" aria-hidden="true"><Icon name="circleX" /></span>
           <div>
             <p className="stat-value">{counts.agotada}</p>
             <p className="stat-label">Agotadas</p>
@@ -125,9 +133,10 @@ export default function OffersPanel({ offers }: { offers: OfertaConComercio[] })
 
       <div className="admin-panel">
         <div className="admin-toolbar">
-          <div className="search-field">
-            <span aria-hidden="true">🔍</span>
+          <div className="search-field" role="search">
+            <span aria-hidden="true"><Icon name="search" /></span>
             <input
+              type="search"
               aria-label="Buscar ofertas"
               value={query}
               onChange={(event) => updateFilter(setQuery)(event.target.value)}
@@ -168,7 +177,8 @@ export default function OffersPanel({ offers }: { offers: OfertaConComercio[] })
                 <th>Comercio</th>
                 <th>Precio</th>
                 <th>Disponibles</th>
-                <th>Vence</th>
+                <th>Vencimiento real</th>
+                <th>Límite de oferta</th>
                 <th>Estado</th>
               </tr>
             </thead>
@@ -183,12 +193,15 @@ export default function OffersPanel({ offers }: { offers: OfertaConComercio[] })
                     </td>
                     <td>{offer.comercio?.businessName || "Comercio FoodBack"}</td>
                     <td>
-                      <p className="account-name">{formatCurrency(offer.data.precio_oferta)}</p>
-                      {offer.data.precio_original !== offer.data.precio_oferta && (
-                        <p className="account-email">{formatCurrency(offer.data.precio_original)}</p>
+                      {offer.data.precio_original > offer.data.precio_oferta && (
+                        <p className="account-email">
+                          <del>{formatCurrency(offer.data.precio_original)}</del>
+                        </p>
                       )}
+                      <p className="account-name">{formatCurrency(offer.data.precio_oferta)}</p>
                     </td>
                     <td>{offer.data.cantidad_disponible}</td>
+                    <td>{formatExpirationDate(offer.data.fecha_vencimiento)}</td>
                     <td>{formatDate(offer.data.fecha_limite)}</td>
                     <td>
                       <span className={`status-badge ${STATUS_CLASSES[status]}`}>
@@ -200,7 +213,7 @@ export default function OffersPanel({ offers }: { offers: OfertaConComercio[] })
               })}
               {pageItems.length === 0 && (
                 <tr>
-                  <td colSpan={6} className="table-empty">
+                  <td colSpan={7} className="table-empty">
                     No hay ofertas que coincidan con los filtros.
                   </td>
                 </tr>
@@ -220,14 +233,14 @@ export default function OffersPanel({ offers }: { offers: OfertaConComercio[] })
               onClick={() => setPage(Math.max(1, currentPage - 1))}
               disabled={currentPage === 1}
             >
-              ◀
+              <Icon name="chevronLeft" />
             </button>
             <button
               type="button"
               onClick={() => setPage(Math.min(totalPages, currentPage + 1))}
               disabled={currentPage === totalPages}
             >
-              ▶
+              <Icon name="chevronRight" />
             </button>
           </div>
         </div>

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuthSession, useUserProfile } from '../context/AuthContext'
 import { useSignOut } from '../context/ApplicationContext'
+import Icon from './Icon'
 
 export default function UserMenu() {
   const { signOutUser } = useSignOut()
@@ -34,7 +35,7 @@ export default function UserMenu() {
 
   const isStore = profile?.role === 'store'
   const accountTypeLabel = isStore ? 'Comercio' : 'Consumidor'
-  const accountTypeIcon = isStore ? '🏪' : '🛒'
+  const accountTypeIcon = isStore ? 'store' : 'shoppingCart'
 
   const handleSignOut = async () => {
     setOpen(false)
@@ -63,21 +64,21 @@ export default function UserMenu() {
           {user.email && <p className="user-dropdown-email">{user.email}</p>}
           {profile && (
             <span className={`account-type-badge${isStore ? ' account-type-badge-store' : ''}`}>
-              <span aria-hidden="true">{accountTypeIcon}</span>
+              <Icon name={accountTypeIcon} />
               {accountTypeLabel}
             </span>
           )}
         </div>
 
         <Link to="/perfil" className="user-dropdown-item" onClick={() => setOpen(false)}>
-          <span className="user-dropdown-item-icon" aria-hidden="true">⚙</span>
+          <span className="user-dropdown-item-icon"><Icon name="settings" /></span>
           Mi Perfil / Personalizar
         </Link>
 
         <div className="user-dropdown-divider" role="separator" />
 
         <button type="button" className="user-dropdown-item user-dropdown-item-danger" onClick={handleSignOut}>
-          <span className="user-dropdown-item-icon" aria-hidden="true">⏻</span>
+          <span className="user-dropdown-item-icon"><Icon name="logout" /></span>
           Cerrar sesión
         </button>
       </div>

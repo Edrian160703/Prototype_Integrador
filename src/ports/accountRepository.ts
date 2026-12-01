@@ -4,9 +4,14 @@ export type AccountStatus = 'activa' | 'suspendida' | 'pendiente'
 
 export interface ManagedAccount {
   id: string
+  uid?: string
   role: UserRole
   displayName: string
   email: string
+  dni?: string
+  phone?: string
+  ruc?: string
+  address?: string
   status: AccountStatus
   createdAt: Date | null
   lastActiveAt: Date

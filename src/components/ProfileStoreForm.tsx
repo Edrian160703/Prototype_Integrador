@@ -1,6 +1,7 @@
 import type { StoreUser } from '../types/user'
 import { useProfileStoreForm, WEEK_DAYS } from '../hooks/useProfileStoreForm'
 import MapaNegocio from './MapaNegocio'
+import Icon from './Icon'
 
 interface ProfileStoreFormProps {
   profile: StoreUser
@@ -30,7 +31,7 @@ export default function ProfileStoreForm({ profile, onSaved }: ProfileStoreFormP
     <form className="profile-form" onSubmit={handleSubmit} noValidate>
       <section className="profile-section" aria-labelledby="store-business-title">
         <header className="profile-section-head">
-          <span className="profile-section-icon" aria-hidden="true">🏪</span>
+          <span className="profile-section-icon"><Icon name="store" /></span>
           <div>
             <h2 id="store-business-title">Datos del comercio</h2>
             <p>Esta información se muestra a los consumidores en tus ofertas.</p>
@@ -73,7 +74,7 @@ export default function ProfileStoreForm({ profile, onSaved }: ProfileStoreFormP
 
       <section className="profile-section" aria-labelledby="store-location-title">
         <header className="profile-section-head">
-          <span className="profile-section-icon" aria-hidden="true">📍</span>
+          <span className="profile-section-icon"><Icon name="location" /></span>
           <div>
             <h2 id="store-location-title">Ubicación del local</h2>
             <p>Ayuda a los consumidores a llegar fácilmente a recoger sus pedidos.</p>
@@ -120,7 +121,7 @@ export default function ProfileStoreForm({ profile, onSaved }: ProfileStoreFormP
 
       <section className="profile-section" aria-labelledby="store-schedule-title">
         <header className="profile-section-head">
-          <span className="profile-section-icon" aria-hidden="true">🕒</span>
+          <span className="profile-section-icon"><Icon name="clock" /></span>
           <div>
             <h2 id="store-schedule-title">Horarios habituales de recojo</h2>
             <p>Los consumidores solo podrán recoger sus reservas dentro de estos horarios.</p>

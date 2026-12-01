@@ -1,10 +1,12 @@
 import { useState, type FormEvent, type MouseEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
+import logo from '../assets/images/foodback-logo.png'
 import {
   useAdminClaimQuery,
   useEmailSignIn,
   useGoogleSignIn,
 } from '../context/ApplicationContext'
+import Icon from './Icon'
 
 interface LoginModalProps {
   onClose: () => void
@@ -78,11 +80,7 @@ export default function LoginModal({ onClose }: LoginModalProps) {
       <div className="modal-box">
         <div className="modal-head">
           <div className="logo">
-            <span className="logo-mark" aria-hidden="true">♻</span>
-            <span>
-              <span className="logo-text">FOODBACK</span>
-              <small className="logo-tagline">Buena comida, segunda oportunidad</small>
-            </span>
+            <img className="brand-logo" src={logo} alt="FoodBack" />
           </div>
           <button className="modal-close" aria-label="Cerrar" onClick={onClose}>×</button>
         </div>
@@ -126,7 +124,7 @@ export default function LoginModal({ onClose }: LoginModalProps) {
                 onClick={() => setShowPass((v) => !v)}
                 aria-label={showPass ? 'Ocultar contraseña' : 'Mostrar contraseña'}
               >
-                {showPass ? '🙈' : '👁'}
+                <Icon name={showPass ? 'eyeOff' : 'eye'} />
               </button>
             </div>
           </div>
@@ -140,7 +138,7 @@ export default function LoginModal({ onClose }: LoginModalProps) {
 
         <div className="divider-text">— o continúa con —</div>
         <button type="button" className="google-btn" onClick={handleGoogle} disabled={loading || googleLoading}>
-          {googleLoading ? 'Conectando...' : '🔴 Continuar con Google'}
+          {googleLoading ? 'Conectando...' : 'Continuar con Google'}
         </button>
 
         <div className="register-line">

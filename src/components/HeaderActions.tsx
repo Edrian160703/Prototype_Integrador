@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router-dom'
 import { useAuthSession, useUserProfile } from '../context/AuthContext'
 import { useReservationHistory } from '../context/ApplicationContext'
 import UserMenu from './UserMenu'
+import Icon from './Icon'
 import darkModeIcon from '../assets/images/dark-mode-icon.png'
 import useThemePreference from '../hooks/useThemePreference'
 
@@ -73,7 +74,7 @@ export default function HeaderActions({
         <Link to="/admin" className="btn btn-publish">Dashboard</Link>
       )}
       <span className="location-pill"> Lima, Perú</span>
-      <button className="icon-btn" aria-label="Favoritos">♡</button>
+      <button className="icon-btn" aria-label="Favoritos"><Icon name="heart" /></button>
       {!loading && (
         user ? (
           <UserMenu />
@@ -100,7 +101,7 @@ export default function HeaderActions({
         aria-expanded={navOpen}
         onClick={onToggleNavigation}
       >
-        ☰
+        <Icon name="menu" />
       </button>
     </div>
   )

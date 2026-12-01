@@ -10,8 +10,10 @@ export interface OfferCardData {
   distance: string
   address?: string
   reference?: string
+  originalPrice: string
   price: string
   categoriaChip: string
+  description?: string
 }
 
 export interface OfertaDetalle extends OfferCardData {
@@ -40,8 +42,10 @@ function mapOfertaDoc({ id, data, comercio }: OfertaConComercio): OfferCardData 
     distance: comercio?.district || 'Lima, Perú',
     address: comercio?.address,
     reference: comercio?.reference,
+    originalPrice: data.precio_original.toFixed(2),
     price: data.precio_oferta.toFixed(2),
     categoriaChip: categoria?.chip ?? 'Todos',
+    description: data.descripcion,
   }
 }
 

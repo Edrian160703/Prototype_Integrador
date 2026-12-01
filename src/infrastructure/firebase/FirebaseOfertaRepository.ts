@@ -3,6 +3,7 @@ import {
   doc,
   getDoc,
   getDocs,
+  getCountFromServer,
   orderBy,
   query,
   runTransaction,
@@ -21,6 +22,7 @@ import type {
 import type { IdGenerator } from '../../ports/idGenerator'
 import type { OfertaDocument, OfertaPayload } from '../../types/oferta'
 import { createCryptoIdGenerator } from '../cryptoIdGenerator'
+import { isValidDateOnly } from '../../utils/dateOnly'
 import { mapOfertaDocument } from './mapOfertaDocument'
 import {
   assertPositiveQuantity,
@@ -57,6 +59,9 @@ export class FirebaseOfertaRepository implements
   async create(uid: string, payload: OfertaPayload, productId: string, offerId = productId): Promise<string> {
     const expiry = validateOfferPayload(payload)
     assertPositiveQuantity(payload.cantidad_disponible)
+    if (payload.fecha_vencimiento !== undefined && !isValidDateOnly(payload.fecha_vencimiento)) {
+      throw new Error('La fecha de vencimiento no es válida.')
+    }
     const offerRef = doc(collection(this.db, 'ofertas'), offerId)
     const productRef = doc(collection(this.db, 'productos'), productId)
 
@@ -90,6 +95,7 @@ export class FirebaseOfertaRepository implements
       })
       transaction.set(offerRef, {
         ...offerFields(payload, expiry),
+        ...(payload.fecha_vencimiento ? { fecha_vencimiento: payload.fecha_vencimiento } : {}),
         estado: 'disponible',
         id_producto: productId,
         id_comercio: product.id_comercio,
@@ -112,6 +118,19 @@ export class FirebaseOfertaRepository implements
     return snapshot.docs
       .filter((item) => item.data().estado !== 'archivada')
       .map((item) => ({ id: item.id, data: mapOfertaDocument(item.data()) }))
+  }
+
+  async countCreatedSince(since: Date, until: Date): Promise<number> {
+    if (Number.isNaN(since.getTime()) || Number.isNaN(until.getTime()) || since >= until) {
+      throw new TypeError('El periodo estadístico de ofertas no es válido.')
+    }
+    const snapshot = await getCountFromServer(query(
+      collection(this.db, 'inventario_movimientos'),
+      where('tipo', '==', 'oferta_vinculada'),
+      where('createdAt', '>=', Timestamp.fromDate(since)),
+      where('createdAt', '<', Timestamp.fromDate(until)),
+    ))
+    return snapshot.data().count
   }
 
   async getById(id: string): Promise<{ id: string; data: OfertaDocument } | null> {

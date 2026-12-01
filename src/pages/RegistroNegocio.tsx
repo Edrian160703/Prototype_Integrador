@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
+import Icon from '../components/Icon'
 
 export default function RegistroNegocio() {
   const [sent, setSent] = useState(false)
@@ -14,7 +15,7 @@ export default function RegistroNegocio() {
     return (
       <section className="section container">
         <div className="form-card form-card-wide success-box">
-          <div className="success-icon">🌱</div>
+          <div className="success-icon"><Icon name="checkCircle" size={28} /></div>
           <h2>Solicitud enviada correctamente</h2>
           <p>Nuestro equipo revisará la información de tu negocio y se pondrá en contacto contigo en menos de 24 horas.</p>
           <Link className="btn btn-primary" to="/para-negocios">Volver a Para negocios</Link>
@@ -26,7 +27,7 @@ export default function RegistroNegocio() {
   return (
     <section className="section container">
       <div className="form-card form-card-wide">
-        <h2>Registra tu negocio 🌱</h2>
+        <h2>Registra tu negocio</h2>
         <p>Completa el formulario y nos contactamos en menos de 24 h.</p>
 
         <form onSubmit={handleSubmit}>

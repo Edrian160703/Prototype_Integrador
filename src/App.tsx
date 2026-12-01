@@ -39,7 +39,10 @@ export default function App() {
             <Route path="/onboarding/:role" element={<Onboarding />} />
             <Route path="/perfil" element={<Perfil />} />
             <Route path="/publicar" element={<Publicar />} />
-            <Route path="/reserva/:id" element={<ReservaExclusiva />} />
+            <Route
+              path="/reserva/:id"
+              element={<ReservaExclusiva onOpenLogin={() => setLoginOpen(true)} />}
+            />
             <Route path="/admin" element={<AdminRoute><AdminDashboard /></AdminRoute>} />
           </Routes>
         </Suspense>

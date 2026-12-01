@@ -61,6 +61,7 @@ const payload: Omit<OfertaPayload, 'estado'> = {
   horario_recojo: '18:00 - 20:00 hs',
   fecha_limite: '2027-05-09T19:00',
   imagen_url: 'https://example.com/pan.jpg',
+  fecha_vencimiento: '2027-05-10',
 }
 
 function setup(ids = ['movement-12345678']) {
@@ -123,6 +124,8 @@ describe('FirebaseOfertaRepository Spark transactions', () => {
     })
     expect(firestoreMocks.documents['inventario_movimientos/movement-12345678'])
       .toMatchObject({ tipo: 'oferta_vinculada', uid: 'store-1' })
+    expect(firestoreMocks.documents['ofertas/offer-1'].fecha_vencimiento)
+      .toBe(payload.fecha_vencimiento)
   })
 
   it('updates offer and product inventory together and archives offers without deleting them', async () => {

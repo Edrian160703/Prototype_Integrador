@@ -4,6 +4,7 @@ import {
   deleteOferta,
   getOfertaById,
   getOfertas,
+  countOfertasCreadasDesde,
   getOfertasVigentes,
   getOfertasByOwner,
   updateOferta,
@@ -17,7 +18,7 @@ import type {
   OfertaOwnerReader,
   OfertaWriter,
 } from '../ports/ofertaRepository'
-import type { ProductoCreator } from '../ports/productoRepository'
+import type { ProductoByIdReader, ProductoCreator } from '../ports/productoRepository'
 import type { IdGenerator, NamedIdGenerator } from '../ports/idGenerator'
 import type { CreateOfertaParams, OfertaPayload } from '../types/oferta'
 
@@ -30,7 +31,7 @@ type OfferRepository =
 
 interface OfferServiceDependencies {
   offers: () => Promise<OfferRepository>
-  products: () => Promise<ProductoCreator>
+  products: () => Promise<ProductoCreator & ProductoByIdReader>
   commerces: () => Promise<ComercioReader>
   idGenerator: IdGenerator
   offerIds: NamedIdGenerator
@@ -55,9 +56,15 @@ export function createOfferServices({
       return getOfertas(offerRepository, commerceRepository)
     },
     getOfertasVigentes: async () => {
-      const [offerRepository, commerceRepository] = await Promise.all([offers(), commerces()])
-      return getOfertasVigentes(offerRepository, commerceRepository)
+      const [offerRepository, commerceRepository, productRepository] = await Promise.all([
+        offers(),
+        commerces(),
+        products(),
+      ])
+      return getOfertasVigentes(offerRepository, commerceRepository, productRepository)
     },
+    countOfertasCreadasDesde: async (since, until) =>
+      countOfertasCreadasDesde(await offers(), since, until),
     getOfertaById: async (idOferta: string) => {
       const [offerRepository, commerceRepository] = await Promise.all([offers(), commerces()])
       return getOfertaById(idOferta, offerRepository, commerceRepository)
