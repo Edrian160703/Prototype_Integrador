@@ -26,6 +26,7 @@ interface ReservationsPanelProps {
   initialReservations: ReservaDocument[]
   onStatusChange: (id: string, status: EstadoReserva) => Promise<void>
   onDelete: (id: string) => Promise<void>
+  onReservationsChange?: (reservations: ReservaDocument[]) => void
 }
 
 function matchesDateRange(date: Date, from: string, to: string): boolean {
@@ -40,6 +41,7 @@ export default function ReservationsPanel({
   initialReservations,
   onStatusChange,
   onDelete,
+  onReservationsChange,
 }: ReservationsPanelProps) {
   const [reservations, setReservations] = useState(initialReservations)
   const [query, setQuery] = useState('')
@@ -88,18 +90,20 @@ export default function ReservationsPanel({
     try {
       if (pending.type === 'delete') {
         await onDelete(pending.reservation.id_reserva)
-        setReservations((current) =>
-          current.filter((reservation) => reservation.id_reserva !== pending.reservation.id_reserva),
+        const updatedReservations = reservations.filter(
+          (reservation) => reservation.id_reserva !== pending.reservation.id_reserva,
         )
+        setReservations(updatedReservations)
+        onReservationsChange?.(updatedReservations)
       } else {
         await onStatusChange(pending.reservation.id_reserva, pending.status)
-        setReservations((current) =>
-          current.map((reservation) =>
-            reservation.id_reserva === pending.reservation.id_reserva
-              ? { ...reservation, estado_reserva: pending.status }
-              : reservation,
-          ),
+        const updatedReservations = reservations.map((reservation) =>
+          reservation.id_reserva === pending.reservation.id_reserva
+            ? { ...reservation, estado_reserva: pending.status }
+            : reservation,
         )
+        setReservations(updatedReservations)
+        onReservationsChange?.(updatedReservations)
       }
       setPending(null)
     } catch (error) {

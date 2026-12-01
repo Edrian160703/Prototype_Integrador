@@ -6,7 +6,10 @@ import type {
   OfertaWriter,
 } from '../ports/ofertaRepository'
 import type { ComercioReader } from '../ports/comercioRepository'
-import type { ProductoCreator } from '../ports/productoRepository'
+import type {
+  ProductoByIdReader,
+  ProductoCreator,
+} from '../ports/productoRepository'
 import type { IdGenerator, NamedIdGenerator } from '../ports/idGenerator'
 import type {
   CreateOfertaParams,
@@ -69,8 +72,25 @@ export async function getOfertas(
 export async function getOfertasVigentes(
   repository: OfertaListReader,
   comercios: ComercioReader,
+  productos: ProductoByIdReader,
 ): Promise<OfertaConComercio[]> {
-  return enrichOfertas(await repository.listByLimitDate(), comercios)
+  const offers = await repository.listByLimitDate()
+  const productCache = new Map<string, ReturnType<ProductoByIdReader['getById']>>()
+  const visibleOffers = await Promise.all(offers.map(async (offer) => {
+    let productLookup = productCache.get(offer.data.id_producto)
+    if (!productLookup) {
+      productLookup = productos.getById(offer.data.id_producto)
+      productCache.set(offer.data.id_producto, productLookup)
+    }
+
+    const product = await productLookup
+    return product?.estado === 'activo' ? offer : null
+  }))
+
+  return enrichOfertas(
+    visibleOffers.filter((offer): offer is (typeof offers)[number] => offer !== null),
+    comercios,
+  )
 }
 
 export function countOfertasCreadasDesde(

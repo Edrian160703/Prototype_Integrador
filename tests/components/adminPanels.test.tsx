@@ -3,10 +3,14 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import AccountsPanel, {
   type ManagedAccount,
 } from "../../src/components/admin/AccountsPanel";
+import OffersPanel from "../../src/components/admin/OffersPanel";
 import ProductsPanel from "../../src/components/admin/ProductsPanel";
 import type { ProductoAdminItem } from "../../src/types/productoAdmin";
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
 
 const accounts: ManagedAccount[] = [
   {
@@ -203,6 +207,7 @@ describe("panel de productos", () => {
     fireEvent.change(screen.getByPlaceholderText("Buscar producto o comercio"), {
       target: { value: "pan" },
     });
+
     const storeFilter = screen.getByLabelText("Filtrar productos por comercio");
     const statusFilter = screen.getByLabelText("Filtrar productos por estado");
     fireEvent.change(storeFilter, { target: { value: "La Esquina" } });
@@ -213,16 +218,66 @@ describe("panel de productos", () => {
     expect(screen.getByText("No hay productos que coincidan con los filtros.")).toBeTruthy();
   });
 
-  it("no ofrece eliminar productos desde el panel (solo activar o pausar)", () => {
+  it("archiva el producto solo después de confirmar y lo retira del panel", async () => {
+    const onArchive = vi.fn().mockResolvedValue(undefined);
     render(
       <ProductsPanel
         initialProducts={[products[0]]}
-        onDelete={vi.fn()}
+        onDelete={onArchive}
         onStatusChange={vi.fn()}
       />,
     );
 
-    expect(screen.queryByTitle("Eliminar producto")).toBeNull();
+    fireEvent.click(screen.getByTitle("Archivar producto"));
+    expect(screen.getByRole("dialog").textContent).toContain("Pan integral");
+    expect(screen.getByRole("dialog").textContent).toContain("historial");
+    expect(onArchive).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByText("Confirmar"));
+
+    await waitFor(() => expect(onArchive).toHaveBeenCalledWith("product-1"));
+    expect(screen.getByText("No hay productos que coincidan con los filtros.")).toBeTruthy();
+    expect(
+      Array.from(document.querySelectorAll(".stat-value")).map((node) => node.textContent),
+    ).toEqual(["0", "0", "0", "0"]);
+  });
+
+  it("permite cancelar la confirmación de archivado", () => {
+    const onArchive = vi.fn().mockResolvedValue(undefined);
+    render(
+      <ProductsPanel
+        initialProducts={[products[0]]}
+        onDelete={onArchive}
+        onStatusChange={vi.fn()}
+      />,
+    );
+
+    fireEvent.click(screen.getByTitle("Archivar producto"));
+    fireEvent.click(screen.getByText("Cancelar"));
+
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(onArchive).not.toHaveBeenCalled();
+    expect(screen.getByText("Pan integral")).toBeTruthy();
+  });
+
+  it("presenta errores al archivar sin retirar el producto del panel", async () => {
+    const onArchive = vi.fn().mockRejectedValue(new Error("permission denied"));
+    render(
+      <ProductsPanel
+        initialProducts={[products[0]]}
+        onDelete={onArchive}
+      />,
+    );
+
+    fireEvent.click(screen.getByTitle("Archivar producto"));
+    fireEvent.click(screen.getByText("Confirmar"));
+
+    expect(await screen.findByRole("alert")).toBeTruthy();
+    expect(screen.getByText("Pan integral")).toBeTruthy();
+  });
+
+  it("mantiene la opción de pausar productos", () => {
+    render(<ProductsPanel initialProducts={[products[0]]} />);
+
     expect(screen.getByTitle("Pausar producto")).toBeTruthy();
   });
 
@@ -244,5 +299,39 @@ describe("panel de productos", () => {
     expect(screen.getByText("Pan integral")).toBeTruthy();
     expect(screen.queryByText("Leche fresca")).toBeNull();
     vi.useRealTimers();
+  });
+});
+
+describe("panel de ofertas", () => {
+  it("muestra la fecha real de vencimiento validada y la distingue del límite de oferta", () => {
+    render(
+      <OffersPanel
+        offers={[
+          {
+            id: "offer-1",
+            data: {
+              id_producto: "product-1",
+              id_comercio: "store-1",
+              id_categoria: "panaderia",
+              nombre_producto: "Pan integral",
+              descripcion: "Pan recién horneado",
+              precio_original: 16,
+              precio_oferta: 10,
+              cantidad_disponible: 3,
+              horario_recojo: "18:00 - 20:00",
+              estado: "disponible",
+              fecha_limite: new Date("2030-05-09T19:00:00"),
+              fecha_vencimiento: "2030-05-10",
+              imagen_url: null,
+            },
+            comercio: { businessName: "La Esquina" },
+          },
+        ]}
+      />,
+    );
+
+    expect(screen.getByText("Vencimiento real")).toBeTruthy();
+    expect(screen.getByText("Límite de oferta")).toBeTruthy();
+    expect(screen.getByText("10/05/2030")).toBeTruthy();
   });
 });

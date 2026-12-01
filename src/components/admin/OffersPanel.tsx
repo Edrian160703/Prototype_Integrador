@@ -4,6 +4,7 @@ import {
   filterAdminItems,
   paginateAdminItems,
 } from "../../utils/adminPanelData";
+import { isValidDateOnly } from "../../utils/dateOnly";
 import type { OfertaConComercio } from "../../types/oferta";
 import Icon from "../Icon";
 
@@ -38,6 +39,12 @@ function formatDate(value: Date): string {
     hour: "2-digit",
     minute: "2-digit",
   });
+}
+
+function formatExpirationDate(value?: string): string {
+  if (!value) return "No registrada";
+  if (!isValidDateOnly(value)) return "Fecha no válida";
+  return value.split("-").reverse().join("/");
 }
 
 export default function OffersPanel({ offers }: { offers: OfertaConComercio[] }) {
@@ -170,7 +177,8 @@ export default function OffersPanel({ offers }: { offers: OfertaConComercio[] })
                 <th>Comercio</th>
                 <th>Precio</th>
                 <th>Disponibles</th>
-                <th>Vence</th>
+                <th>Vencimiento real</th>
+                <th>Límite de oferta</th>
                 <th>Estado</th>
               </tr>
             </thead>
@@ -193,6 +201,7 @@ export default function OffersPanel({ offers }: { offers: OfertaConComercio[] })
                       <p className="account-name">{formatCurrency(offer.data.precio_oferta)}</p>
                     </td>
                     <td>{offer.data.cantidad_disponible}</td>
+                    <td>{formatExpirationDate(offer.data.fecha_vencimiento)}</td>
                     <td>{formatDate(offer.data.fecha_limite)}</td>
                     <td>
                       <span className={`status-badge ${STATUS_CLASSES[status]}`}>
@@ -204,7 +213,7 @@ export default function OffersPanel({ offers }: { offers: OfertaConComercio[] })
               })}
               {pageItems.length === 0 && (
                 <tr>
-                  <td colSpan={6} className="table-empty">
+                  <td colSpan={7} className="table-empty">
                     No hay ofertas que coincidan con los filtros.
                   </td>
                 </tr>

@@ -29,7 +29,7 @@ const MAX_FEATURED = 3
 export default function Home() {
   const navigate = useNavigate()
   const [searchQuery, setSearchQuery] = useState('')
-  const { offers, loading, error: loadError } = useOfertas()
+  const { offers, loading, error: loadError } = useOfertas(true)
   const featuredOffers = offers.slice(0, MAX_FEATURED)
 
   function submitSearch(event: FormEvent<HTMLFormElement>) {

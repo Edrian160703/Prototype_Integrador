@@ -12,6 +12,7 @@ import type { ProductoAdminItem } from "../types/productoAdmin";
 import type { ReservaDocument } from "../types/reserva";
 import type { OfertaConComercio } from "../types/oferta";
 import AdminOverview from "../components/admin/AdminOverview";
+import AdminAccountInspector from "../components/admin/AdminAccountInspector";
 import PurchasesPanel from "../components/admin/PurchasesPanel";
 import type { CompraDocument } from "../types/compra";
 import Icon from "../components/Icon";
@@ -137,6 +138,7 @@ function AdminDashboardContent() {
     handleReservationStatusChange,
     handleReservationDelete,
   } = useAdminDashboard();
+  const [selectedAccount, setSelectedAccount] = useState<ManagedAccount | null>(null);
   const [snapshotOverrides, setSnapshotOverrides] = useState<
     Partial<AdminSnapshot>
   >({});
@@ -256,9 +258,7 @@ function AdminDashboardContent() {
               accountsError={accountsLoadError}
               reservationsError={reservationsLoadError}
               offersError={offersLoadError}
-              onSelectAccount={(account) =>
-                setActiveTab(account.role === "store" ? "comercios" : "usuarios")
-              }
+              onSelectAccount={setSelectedAccount}
               onSelectTab={setActiveTab}
             />
           </div>
@@ -366,6 +366,9 @@ function AdminDashboardContent() {
                   initialReservations={reservations}
                   onStatusChange={handleReservationStatusChange}
                   onDelete={handleReservationDelete}
+                  onReservationsChange={(items) =>
+                    setSnapshotOverrides((current) => ({ ...current, reservations: items }))
+                  }
                 />
               )}
             </div>
@@ -407,6 +410,15 @@ function AdminDashboardContent() {
         </div>
       </div>
 
+      {selectedAccount && (
+        <AdminAccountInspector
+          account={selectedAccount}
+          products={snapshot.products}
+          offers={snapshot.offers}
+          reservations={snapshot.reservations}
+          onClose={() => setSelectedAccount(null)}
+        />
+      )}
     </section>
   );
 }

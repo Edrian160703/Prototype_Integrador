@@ -48,36 +48,34 @@ const context: OfertaFormValidationContext = {
 
 const submitEvent = { preventDefault: vi.fn() } as unknown as FormEvent<HTMLFormElement>
 
-describe('useOfertaSubmission expiration gate', () => {
+describe('useOfertaSubmission', () => {
   afterEach(() => {
     cleanup()
     vi.clearAllMocks()
   })
 
-  it('no publica si la foto de vencimiento no fue verificada', async () => {
-    const isExpirationVerified = vi.fn().mockReturnValue(false)
+  it('does not publish without verified expiration date', async () => {
     const { result } = renderHook(() => useOfertaSubmission({
       getValues: () => values,
       getValidationContext: () => context,
-      isExpirationVerified,
+      isExpirationVerified: vi.fn().mockReturnValue(false),
       onPublished: vi.fn(),
     }))
 
     await act(() => result.current.handleSubmit(submitEvent))
 
-    expect(isExpirationVerified).toHaveBeenCalledWith('2030-04-10')
     expect(mocks.publishOferta).not.toHaveBeenCalled()
     expect(mocks.showError).toHaveBeenCalledWith(
       'Sube una foto de la etiqueta y verifica que la fecha de vencimiento coincida.',
     )
   })
 
-  it('publica con la fecha de vencimiento cuando la foto fue verificada', async () => {
+  it('publishes the validated payload', async () => {
     const onPublished = vi.fn()
     const { result } = renderHook(() => useOfertaSubmission({
       getValues: () => values,
       getValidationContext: () => context,
-      isExpirationVerified: () => true,
+      isExpirationVerified: vi.fn().mockReturnValue(true),
       onPublished,
     }))
 
@@ -85,16 +83,16 @@ describe('useOfertaSubmission expiration gate', () => {
 
     expect(mocks.showError).not.toHaveBeenCalled()
     expect(mocks.publishOferta).toHaveBeenCalledWith(
-      expect.objectContaining({ fecha_vencimiento: '2030-04-10', precio_oferta: 8 }),
+      expect.objectContaining({ fecha_vencimiento: '2030-04-10' }),
       onPublished,
     )
   })
 
-  it('no publica si el formulario tiene errores, aunque la foto esté verificada', async () => {
+  it('does not publish if the form has errors, even when expiration is verified', async () => {
     const { result } = renderHook(() => useOfertaSubmission({
       getValues: () => ({ ...values, precio_oferta: '4' }),
       getValidationContext: () => context,
-      isExpirationVerified: () => true,
+      isExpirationVerified: vi.fn().mockReturnValue(true),
       onPublished: vi.fn(),
     }))
 

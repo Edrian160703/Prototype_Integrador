@@ -34,7 +34,7 @@ const PAGE_SIZE = 8;
 
 type PendingAction = {
   product: ProductoAdminItem;
-  action: "activar" | "pausar" | "eliminar";
+  action: "activar" | "pausar" | "archivar";
 };
 
 interface ProductsPanelProps {
@@ -106,7 +106,7 @@ export default function ProductsPanel({
     setActionError(null);
     try {
       let updatedProducts: ProductoAdminItem[];
-      if (pending.action === "eliminar") {
+      if (pending.action === "archivar") {
         await onDelete(pending.product.id);
         updatedProducts = products.filter((p) => p.id !== pending.product.id);
       } else {
@@ -279,6 +279,17 @@ export default function ProductsPanel({
                           <Icon name="pause" />
                         </button>
                       )}
+                      <button
+                        type="button"
+                        className="icon-btn icon-btn-danger"
+                        title="Archivar producto"
+                        aria-label={`Archivar ${p.name}`}
+                        onClick={() =>
+                          setPending({ product: p, action: "archivar" })
+                        }
+                      >
+                        <Icon name="archive" />
+                      </button>
                     </div>
                   </td>
                 </tr>
@@ -326,17 +337,17 @@ export default function ProductsPanel({
               ? "Pausar producto"
               : pending.action === "activar"
                 ? "Activar producto"
-                : "Eliminar producto"
+                : "Archivar producto"
           }
           message={
             pending.action === "pausar"
               ? `${pending.product.name} dejará de mostrarse a los usuarios hasta que lo reactives.`
               : pending.action === "activar"
                 ? `${pending.product.name} volverá a estar visible para los usuarios.`
-                : `Esta acción es permanente. Se eliminará "${pending.product.name}" del catálogo.`
+                : `${pending.product.name} dejará de estar disponible para los usuarios, pero su registro se conservará en el historial.`
           }
           confirmLabel="Confirmar"
-          variant={pending.action === "eliminar" ? "danger" : "primary"}
+          variant={pending.action === "archivar" ? "danger" : "primary"}
           loading={loading}
           onCancel={() => setPending(null)}
           onConfirm={applyAction}

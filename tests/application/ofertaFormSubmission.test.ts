@@ -49,10 +49,16 @@ describe('oferta form submission', () => {
     expect(result).toEqual({
       valid: true,
       payload: {
-        ...normalizeOfertaFormValues(values),
+        nombre_producto: 'Pan del día',
+        id_categoria: values.id_categoria,
+        descripcion: 'Pan recién horneado',
         precio_original: 12,
         precio_oferta: 8.5,
         cantidad_disponible: 4,
+        horario_recojo: '17:00 - 19:00 hs',
+        fecha_limite: values.fecha_limite,
+        fecha_vencimiento: values.fecha_vencimiento,
+        imagen_url: values.imagen_url,
         estado: 'disponible',
       },
     })

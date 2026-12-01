@@ -47,7 +47,7 @@ function AccountList({
           className="admin-overview-account"
           key={account.id}
           onClick={() => onSelect(account)}
-          aria-label={`Gestionar ${account.displayName || account.email}`}
+          aria-label={`Ver información de ${account.displayName || account.email}`}
         >
           <span>
             <strong>{account.displayName || "Sin nombre"}</strong>
