@@ -1,15 +1,21 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { useOfferDetailsQuery } from '../context/ApplicationContext'
+import { useAuthSession } from '../context/AuthContext'
 import { toOfertaDetalle } from '../presentation/OfertaPresenter'
 import type { OfertaDetalle } from '../presentation/OfertaPresenter'
 import { useAddToCart } from '../context/CartContext'
 import Icon from '../components/Icon'
 import { formatPEN } from '../utils/currency'
 
-export default function ReservaExclusiva() {
+interface ReservaExclusivaProps {
+  onOpenLogin: () => void
+}
+
+export default function ReservaExclusiva({ onOpenLogin }: ReservaExclusivaProps) {
   const { id } = useParams<{ id: string }>()
   const { addToCart } = useAddToCart()
+  const { user, loading: authLoading } = useAuthSession()
   const { getOfertaById } = useOfferDetailsQuery()
 
   const [oferta, setOferta] = useState<OfertaDetalle | null>(null)
@@ -17,6 +23,13 @@ export default function ReservaExclusiva() {
   const [loadError, setLoadError] = useState('')
   const [cantidad, setCantidad] = useState(1)
   const [agregado, setAgregado] = useState(false)
+  const loginPrompted = useRef(false)
+
+  useEffect(() => {
+    if (authLoading || user || loginPrompted.current) return
+    loginPrompted.current = true
+    onOpenLogin()
+  }, [authLoading, onOpenLogin, user])
 
   useEffect(() => {
     let cancelled = false
@@ -51,6 +64,11 @@ export default function ReservaExclusiva() {
   const sinStock = !!oferta && oferta.cantidadDisponible <= 0
 
   const handleAgregar = () => {
+    if (authLoading) return
+    if (!user) {
+      onOpenLogin()
+      return
+    }
     if (!oferta || cantidad < 1) return
     addToCart(
       {
@@ -169,10 +187,18 @@ export default function ReservaExclusiva() {
                 <button
                   type="button"
                   className="btn btn-primary btn-block"
-                  disabled={sinStock}
-                  onClick={handleAgregar}
+                  disabled={sinStock || authLoading}
+                  onClick={user ? handleAgregar : onOpenLogin}
                 >
-                  {sinStock ? 'Sin stock' : agregado ? 'Agregado ✓' : 'Añadir al carrito'}
+                  {sinStock
+                    ? 'Sin stock'
+                    : authLoading
+                      ? 'Verificando sesión…'
+                      : user
+                        ? agregado
+                          ? 'Agregado ✓'
+                          : 'Añadir al carrito'
+                        : 'Inicia sesión o crea una cuenta para reservar'}
                 </button>
               </div>
             </div>

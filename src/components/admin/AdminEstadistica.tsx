@@ -91,30 +91,38 @@ export default function AdminEstadistica({
           <article className="admin-recent-stat-card" key={card.label}>
             <h3>{card.label}</h3>
             {card.error ? (
-              <p role="alert">{card.error}</p>
+              <p className="admin-recent-stat-error" role="alert">{card.error}</p>
             ) : card.isLoading ? (
-              <p role="status">Cargando {card.label.toLowerCase()}…</p>
+              <p className="admin-recent-stat-loading" role="status">
+                Cargando {card.label.toLowerCase()}…
+              </p>
             ) : (
-              <>
+              <div className="admin-recent-stat-metric">
                 <strong>{card.count}</strong>
                 <span>últimos 7 días</span>
-              </>
+              </div>
             )}
           </article>
         ))}
         <article className="admin-recent-stat-card">
           <h3>Registros</h3>
           {accountsError ? (
-            <p role="alert">{accountsError}</p>
+            <p className="admin-recent-stat-error" role="alert">{accountsError}</p>
           ) : users === null || stores === null ? (
-            <p role="status">Cargando cuentas…</p>
+            <p className="admin-recent-stat-loading" role="status">Cargando cuentas…</p>
           ) : (
-            <>
-              <strong>{storeCounts.reduce((sum, count) => sum + count, 0)}</strong>
-              <span>comercios · </span>
-              <strong>{userCounts.reduce((sum, count) => sum + count, 0)}</strong>
-              <span> consumidores, 7 días</span>
-            </>
+            <div className="admin-recent-stat-metric admin-recent-stat-metric-registers">
+              <span className="admin-recent-stat-group">
+                <strong>{storeCounts.reduce((sum, count) => sum + count, 0)}</strong>
+                <span>comercios</span>
+              </span>
+              <span aria-hidden="true">·</span>
+              <span className="admin-recent-stat-group">
+                <strong>{userCounts.reduce((sum, count) => sum + count, 0)}</strong>
+                <span>consumidores</span>
+              </span>
+              <span>7 días</span>
+            </div>
           )}
         </article>
       </div>

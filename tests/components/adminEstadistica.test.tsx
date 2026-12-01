@@ -97,6 +97,7 @@ describe('estadísticas administrativas adaptadas', () => {
     )
 
     expect(screen.getAllByRole('alert')).toHaveLength(3)
+    expect(screen.getByText('Error compras').className).toBe('admin-recent-stat-error')
   })
 })
 

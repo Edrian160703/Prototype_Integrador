@@ -9,14 +9,14 @@ import { formatPEN } from '../utils/currency'
 interface CartPanelProps {
   open: boolean
   onClose: () => void
+  onOpenLogin: () => void
 }
 
-export default function CartPanel({ open, onClose }: CartPanelProps) {
+export default function CartPanel({ open, onClose, onOpenLogin }: CartPanelProps) {
   const { items, totalPrice } = useCartSummary()
   const { updateQuantity, removeFromCart } = useCartManagement()
   const { user } = useAuthSession()
   const [checkoutOpen, setCheckoutOpen] = useState(false)
-  const [error, setError] = useState<string | null>(null)
 
   if (!open) return null
 
@@ -26,11 +26,11 @@ export default function CartPanel({ open, onClose }: CartPanelProps) {
 
   const handleComprar = () => {
     if (!user) {
-      setError('Tenés que iniciar sesión para reservar.')
+      onClose()
+      onOpenLogin()
       return
     }
 
-    setError(null)
     setCheckoutOpen(true)
   }
 
@@ -91,7 +91,6 @@ export default function CartPanel({ open, onClose }: CartPanelProps) {
               <span>Total</span>
               <strong>{formatPEN(totalPrice)}</strong>
             </div>
-            {error && <p className="cart-error">{error}</p>}
             <button
               type="button"
               className="btn btn-primary btn-block cart-checkout-btn"

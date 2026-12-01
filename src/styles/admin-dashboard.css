@@ -155,18 +155,32 @@ html[data-theme="dark"] .admin-page {
 }
 
 .admin-recent-stat-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
   min-width: 0;
+  min-height: 145px;
   padding: 1rem;
   border: 1px solid var(--admin-border);
   border-radius: 0.8rem;
   background: var(--admin-surface);
   box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
+  overflow: hidden;
 }
 
 .admin-recent-stat-card h3 {
-  margin: 0 0 0.75rem;
+  margin: 0;
   font-size: 0.9rem;
   color: var(--admin-muted);
+}
+
+.admin-recent-stat-metric {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.45rem;
+  margin-top: auto;
+  min-width: 0;
 }
 
 .admin-recent-stat-card strong {
@@ -177,6 +191,32 @@ html[data-theme="dark"] .admin-page {
 .admin-recent-stat-card span {
   color: var(--admin-muted);
   font-size: 0.78rem;
+}
+
+.admin-recent-stat-group {
+  display: inline-flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+
+.admin-recent-stat-error {
+  margin: auto 0 0;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid rgba(185, 28, 28, 0.2);
+  border-radius: 0.6rem;
+  background: var(--admin-danger-bg);
+  color: var(--admin-danger);
+  font-size: 0.82rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.admin-recent-stat-loading {
+  margin: auto 0 0;
+  color: var(--admin-muted);
+  font-size: 0.85rem;
+  line-height: 1.4;
 }
 
 .admin-analytics {

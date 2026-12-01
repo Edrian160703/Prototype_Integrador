@@ -24,7 +24,7 @@ export default function Header({ onOpenLogin }: HeaderProps) {
           onToggleNavigation={() => setNavOpen((current) => !current)}
         />
       </header>
-      <CartAccess />
+      <CartAccess onOpenLogin={onOpenLogin} />
     </>
   )
 }

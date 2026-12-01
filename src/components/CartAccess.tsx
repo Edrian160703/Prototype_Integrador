@@ -5,7 +5,7 @@ import Icon from './Icon'
 
 const CartPanel = lazy(() => import('./CartPanel'))
 
-export default function CartAccess() {
+export default function CartAccess({ onOpenLogin }: { onOpenLogin: () => void }) {
   const { totalItems } = useCartCount()
   const { profile } = useUserProfile()
   const [cartOpen, setCartOpen] = useState(false)
@@ -24,7 +24,11 @@ export default function CartAccess() {
       </button>
       {cartOpen && (
         <Suspense fallback={null}>
-          <CartPanel open onClose={() => setCartOpen(false)} />
+          <CartPanel
+            open
+            onClose={() => setCartOpen(false)}
+            onOpenLogin={onOpenLogin}
+          />
         </Suspense>
       )}
     </>
