@@ -94,6 +94,86 @@ describe('oferta form submission', () => {
     if (result.valid) throw new Error('Se esperaba que el formulario fuera inválido.')
     expect(result.errors.precio_oferta).toBe('Debe ser menor al precio original.')
   })
+
+  it('requires a valid date-only expiration date', () => {
+    const missing = prepareOfertaSubmission(
+      { ...values, fecha_vencimiento: '' },
+      validationContext,
+    )
+    const invalid = prepareOfertaSubmission(
+      { ...values, fecha_vencimiento: '2027-02-29' },
+      validationContext,
+    )
+
+    expect(missing.valid).toBe(false)
+    if (missing.valid) throw new Error('Se esperaba que faltara la fecha de vencimiento.')
+    expect(missing.errors.fecha_vencimiento).toBe('Ingresa la fecha de vencimiento del producto.')
+    expect(invalid.valid).toBe(false)
+    if (invalid.valid) throw new Error('Se esperaba una fecha de vencimiento inválida.')
+    expect(invalid.errors.fecha_vencimiento).toBe('Ingresa una fecha de vencimiento válida.')
+  })
+
+  it('rejects expired products and preserves today as a valid expiration date', () => {
+    const expired = prepareOfertaSubmission(
+      { ...values, fecha_vencimiento: '2027-04-07' },
+      validationContext,
+    )
+    const expiresToday = prepareOfertaSubmission(
+      { ...values, fecha_vencimiento: '2027-04-08' },
+      validationContext,
+    )
+
+    expect(expired.valid).toBe(false)
+    if (expired.valid) throw new Error('Se esperaba que el producto vencido fuera inválido.')
+    expect(expired.errors.fecha_vencimiento)
+      .toBe('Fecha de Vencimiento Invalida - Producto Vencido')
+    expect(expiresToday.valid).toBe(false)
+    if (expiresToday.valid) throw new Error('La fecha límite del mismo día debe ser inválida.')
+    expect(expiresToday.errors.fecha_vencimiento).toBeUndefined()
+    expect(expiresToday.errors.fecha_limite)
+      .toBe('La fecha límite debe ser anterior a la fecha de vencimiento.')
+  })
+
+  it('requires the deadline date to be before the expiration date', () => {
+    const beforeExpiration = prepareOfertaSubmission(
+      { ...values, fecha_limite: '2027-04-09T23:59', fecha_vencimiento: '2027-04-10' },
+      validationContext,
+    )
+    const sameDayAsExpiration = prepareOfertaSubmission(
+      { ...values, fecha_limite: '2027-04-10T00:01', fecha_vencimiento: '2027-04-10' },
+      validationContext,
+    )
+    const afterExpiration = prepareOfertaSubmission(
+      { ...values, fecha_limite: '2027-04-11T09:00', fecha_vencimiento: '2027-04-10' },
+      validationContext,
+    )
+
+    expect(beforeExpiration.valid).toBe(true)
+    expect(sameDayAsExpiration.valid).toBe(false)
+    if (sameDayAsExpiration.valid) throw new Error('Se esperaba que la fecha límite del mismo día fuera inválida.')
+    expect(sameDayAsExpiration.errors.fecha_limite)
+      .toBe('La fecha límite debe ser anterior a la fecha de vencimiento.')
+    expect(afterExpiration.valid).toBe(false)
+    if (afterExpiration.valid) throw new Error('Se esperaba que la fecha límite posterior fuera inválida.')
+    expect(afterExpiration.errors.fecha_limite)
+      .toBe('La fecha límite debe ser anterior a la fecha de vencimiento.')
+  })
+
+  it('requires the deadline to be strictly later than the current date and time', () => {
+    const sameMoment = prepareOfertaSubmission(
+      { ...values, fecha_limite: '2027-04-08T10:00' },
+      validationContext,
+    )
+    const laterMoment = prepareOfertaSubmission(
+      { ...values, fecha_limite: '2027-04-08T10:01' },
+      validationContext,
+    )
+
+    expect(sameMoment.valid).toBe(false)
+    if (sameMoment.valid) throw new Error('La fecha límite debe ser posterior al momento actual.')
+    expect(sameMoment.errors.fecha_limite).toBe('La fecha límite debe ser posterior al momento actual.')
+    expect(laterMoment.valid).toBe(true)
+  })
 })
 
 describe('calculateOfertaDiscount', () => {

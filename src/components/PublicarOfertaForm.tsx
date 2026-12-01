@@ -20,6 +20,7 @@ export default function PublicarOfertaForm() {
     fechaHora,
     errors,
     markOfertaTouched,
+    todayDateOnly,
     imageMode,
     imagePreview,
     imageError,
@@ -80,6 +81,7 @@ export default function PublicarOfertaForm() {
             value={form.nombre_producto}
             maxLength={NOMBRE_MAX}
             onChange={(event) => updateField('nombre_producto', event.target.value)}
+            disabled={imageScanning}
             placeholder="Ej. Caja sorpresa de panadería"
             aria-invalid={Boolean(errors.nombre_producto)}
           />
@@ -308,6 +310,7 @@ export default function PublicarOfertaForm() {
             id="oferta-fecha-vencimiento"
             type="date"
             required
+            min={todayDateOnly}
             value={form.fecha_vencimiento}
             onChange={(event) => updateField('fecha_vencimiento', event.target.value)}
             aria-invalid={Boolean(errors.fecha_vencimiento)}
@@ -376,6 +379,7 @@ export default function PublicarOfertaForm() {
             role="tab"
             className={`tab${imageMode === 'upload' ? ' active' : ''}`}
             aria-selected={imageMode === 'upload'}
+            disabled={imageScanning}
             onClick={() => switchImageMode('upload')}
           >
             Subir imagen
@@ -385,6 +389,7 @@ export default function PublicarOfertaForm() {
             role="tab"
             className={`tab${imageMode === 'url' ? ' active' : ''}`}
             aria-selected={imageMode === 'url'}
+            disabled={imageScanning}
             onClick={() => switchImageMode('url')}
           >
             Usar una URL
@@ -399,6 +404,7 @@ export default function PublicarOfertaForm() {
               type="file"
               accept="image/jpeg,image/png,image/webp"
               ref={fileInputRef}
+              disabled={imageScanning}
               onChange={handleFileChange}
             />
           </div>
@@ -410,6 +416,7 @@ export default function PublicarOfertaForm() {
               type="url"
               maxLength={IMAGEN_URL_MAX}
               value={urlInput}
+              disabled={imageScanning}
               onChange={(event) => handleUrlChange(event.target.value)}
               placeholder="https://misitio.com/imagenes/producto.jpg"
               aria-invalid={Boolean(errors.imagen_url)}
@@ -423,7 +430,7 @@ export default function PublicarOfertaForm() {
             Analizando imagen con IA…
           </span>
         )}
-        {imageError && <span className="field-error">{imageError}</span>}
+        {imageError && <span className="field-error" role="alert">{imageError}</span>}
         {imageMode === 'upload' && errors.imagen_url && !imageError && (
           <span className="field-error">{errors.imagen_url}</span>
         )}

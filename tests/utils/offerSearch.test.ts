@@ -9,6 +9,7 @@ const offer: OfferCardData = {
   title: 'Pan integral',
   place: 'Café Ñandú',
   distance: 'San Juan de Lurigancho',
+  originalPrice: '12.00',
   price: '8.50',
   categoriaChip: 'Panaderías',
   description: 'Horneado con semillas y masa madre',

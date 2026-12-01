@@ -57,7 +57,14 @@ export default function MisPublicaciones({ uid }: Props) {
                 <span className="profile-publication-category">{category?.label ?? 'Producto'}</span>
                 <h3>{oferta.data.nombre_producto}</h3>
                 <p>{oferta.data.descripcion}</p>
-                <strong>{formatPEN(oferta.data.precio_oferta)}</strong>
+                <div className="profile-publication-prices">
+                  {oferta.data.precio_original > oferta.data.precio_oferta && (
+                    <del className="profile-publication-original-price">
+                      {formatPEN(oferta.data.precio_original)}
+                    </del>
+                  )}
+                  <strong>{formatPEN(oferta.data.precio_oferta)}</strong>
+                </div>
               </div>
               <div className="profile-publication-actions">
                 <button type="button" className="btn btn-outline" onClick={() => selectOferta(oferta)}>

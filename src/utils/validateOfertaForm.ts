@@ -10,6 +10,9 @@ export const IMAGEN_URL_MAX = 255
 export const PRECIO_ORIGINAL_MAX = 100
 export const PRECIO_OFERTA_MIN = 5
 export const PRECIO_OFERTA_MAX = 50
+export const EXPIRED_PRODUCT_DATE_ERROR = 'Fecha de Vencimiento Invalida - Producto Vencido'
+export const DEADLINE_AFTER_EXPIRATION_ERROR = 'La fecha límite debe ser anterior a la fecha de vencimiento.'
+export const DEADLINE_NOT_FUTURE_ERROR = 'La fecha límite debe ser posterior al momento actual.'
 
 function isValidInteger(value: string): boolean {
   return /^\d+$/.test(value.trim())
@@ -85,14 +88,21 @@ export function validateOfertaForm(
     nextErrors.fecha_vencimiento = 'Ingresa la fecha de vencimiento del producto.'
   } else if (!isValidDateOnly(values.fecha_vencimiento)) {
     nextErrors.fecha_vencimiento = 'Ingresa una fecha de vencimiento válida.'
+  } else if (values.fecha_vencimiento < context.ahoraLocal.slice(0, 10)) {
+    nextErrors.fecha_vencimiento = EXPIRED_PRODUCT_DATE_ERROR
   }
 
   if (!context.fechaDia || !context.fechaMes || !context.fechaAnio || !context.fechaHora) {
     nextErrors.fecha_limite = 'Completa la fecha y hora límite.'
   } else if (!esFechaValida(context.fechaDia, context.fechaMes, context.fechaAnio)) {
     nextErrors.fecha_limite = 'Ingresa una fecha válida.'
-  } else if (values.fecha_limite < context.ahoraLocal) {
-    nextErrors.fecha_limite = 'La fecha límite debe ser posterior al momento actual.'
+  } else if (
+    isValidDateOnly(values.fecha_vencimiento)
+    && values.fecha_limite.slice(0, 10) >= values.fecha_vencimiento
+  ) {
+    nextErrors.fecha_limite = DEADLINE_AFTER_EXPIRATION_ERROR
+  } else if (values.fecha_limite <= context.ahoraLocal) {
+    nextErrors.fecha_limite = DEADLINE_NOT_FUTURE_ERROR
   }
 
   return nextErrors

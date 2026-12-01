@@ -105,12 +105,14 @@ export default function ReservaExclusiva() {
               </div>
 
               <div className="reserva-exclusiva-price-row">
-                <span className="reserva-exclusiva-price">{formatPEN(oferta.precioOfertaNum)}</span>
-                {oferta.discount && (
-                  <>
+                <div className="reserva-exclusiva-price-stack">
+                  {oferta.discount && (
                     <span className="reserva-exclusiva-price-old">{formatPEN(oferta.precioOriginal)}</span>
-                    <span className="discount-badge">{oferta.discount}</span>
-                  </>
+                  )}
+                  <span className="reserva-exclusiva-price">{formatPEN(oferta.precioOfertaNum)}</span>
+                </div>
+                {oferta.discount && (
+                  <span className="discount-badge">{oferta.discount}</span>
                 )}
               </div>
 

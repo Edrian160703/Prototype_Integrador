@@ -12,10 +12,22 @@ interface OfferCardProps {
   rating?: string
   reviews?: number
   distance: string
+  originalPrice: string
   price: string
 }
 
-export default function OfferCard({ id, image, discount, title, place, rating, reviews, distance, price }: OfferCardProps) {
+export default function OfferCard({
+  id,
+  image,
+  discount,
+  title,
+  place,
+  rating,
+  reviews,
+  distance,
+  originalPrice,
+  price,
+}: OfferCardProps) {
   const [fav, setFav] = useState(false)
 
   return (
@@ -46,7 +58,12 @@ export default function OfferCard({ id, image, discount, title, place, rating, r
         <div className="offer-card-place">{place}</div>
         <div className="offer-card-bottom">
           <span className="offer-card-dist"><Icon name="location" size={15} /> {distance}</span>
-          <span className="offer-card-price">{formatPEN(Number(price))}</span>
+          <div className="offer-card-pricing">
+            {Number(originalPrice) > Number(price) && (
+              <del className="offer-card-original-price">{formatPEN(Number(originalPrice))}</del>
+            )}
+            <strong className="offer-card-price">{formatPEN(Number(price))}</strong>
+          </div>
         </div>
         <Link to={`/reserva/${id}`} className="btn btn-primary btn-block offer-card-reserve">
           Reservar
