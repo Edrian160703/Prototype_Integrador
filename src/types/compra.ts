@@ -24,3 +24,18 @@ export interface NuevaCompra {
   total: number
   items: CompraItem[]
 }
+
+export interface CompraDocument {
+  id_compra: string
+  id_usuario: string
+  email_usuario: string
+  nombre_cliente: string
+  metodo_pago: MetodoPago
+  estado_pago: EstadoPago
+  referencia_pago?: string
+  total: number
+  cantidad_items: number
+  ids_reservas: string[]
+  items: CompraItem[]
+  fecha_compra: Date
+}
