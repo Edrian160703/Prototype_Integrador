@@ -4,6 +4,8 @@ import { useOfferDetailsQuery } from '../context/ApplicationContext'
 import { toOfertaDetalle } from '../presentation/OfertaPresenter'
 import type { OfertaDetalle } from '../presentation/OfertaPresenter'
 import { useAddToCart } from '../context/CartContext'
+import Icon from '../components/Icon'
+import { formatPEN } from '../utils/currency'
 
 export default function ReservaExclusiva() {
   const { id } = useParams<{ id: string }>()
@@ -99,14 +101,14 @@ export default function ReservaExclusiva() {
               <h2>{oferta.title}</h2>
               <div className="reserva-exclusiva-place">
                 <span>{oferta.place}</span>
-                <span>📍 {oferta.distance}</span>
+                <span><Icon name="location" size={16} /> {oferta.distance}</span>
               </div>
 
               <div className="reserva-exclusiva-price-row">
-                <span className="reserva-exclusiva-price">S/ {oferta.price}</span>
+                <span className="reserva-exclusiva-price">{formatPEN(oferta.precioOfertaNum)}</span>
                 {oferta.discount && (
                   <>
-                    <span className="reserva-exclusiva-price-old">S/ {oferta.precioOriginal.toFixed(2)}</span>
+                    <span className="reserva-exclusiva-price-old">{formatPEN(oferta.precioOriginal)}</span>
                     <span className="discount-badge">{oferta.discount}</span>
                   </>
                 )}
@@ -119,11 +121,11 @@ export default function ReservaExclusiva() {
 
                 <div className="reserva-exclusiva-meta">
                   <div>
-                    <span className="reserva-exclusiva-meta-label">🕒 Horario de recojo</span>
+                    <span className="reserva-exclusiva-meta-label"><Icon name="clock" size={16} /> Horario de recojo</span>
                     <span>{oferta.horarioRecojo || 'A coordinar con el comercio'}</span>
                   </div>
                   <div>
-                    <span className="reserva-exclusiva-meta-label">⏳ Disponible hasta</span>
+                    <span className="reserva-exclusiva-meta-label"><Icon name="timer" size={16} /> Disponible hasta</span>
                     <span>{oferta.fechaLimite}</span>
                   </div>
                 </div>
@@ -160,7 +162,7 @@ export default function ReservaExclusiva() {
               <div className="reserva-exclusiva-footer">
                 <div className="reserva-exclusiva-total">
                   <span>Total</span>
-                  <strong>S/ {total.toFixed(2)}</strong>
+                  <strong>{formatPEN(total)}</strong>
                 </div>
                 <button
                   type="button"

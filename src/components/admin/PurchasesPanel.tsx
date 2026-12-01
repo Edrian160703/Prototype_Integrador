@@ -1,4 +1,5 @@
 import type { CompraDocument } from '../../types/compra'
+import { formatPEN } from '../../utils/currency'
 
 interface PurchasesPanelProps {
   purchases: CompraDocument[] | null
@@ -38,10 +39,10 @@ export default function PurchasesPanel({
               <p>{purchase.email_usuario}</p>
               <div>
                 <span>{purchase.cantidad_items} artículos</span>
-                <strong>€{purchase.total.toFixed(2)}</strong>
+                <strong>{formatPEN(purchase.total)}</strong>
               </div>
               <time dateTime={purchase.fecha_compra.toISOString()}>
-                {purchase.fecha_compra.toLocaleString()}
+                {purchase.fecha_compra.toLocaleString('es-PE')}
               </time>
             </article>
           ))}

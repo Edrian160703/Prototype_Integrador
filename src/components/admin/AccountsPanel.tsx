@@ -12,6 +12,7 @@ import {
   matchesCreationDateRange,
   type CreationDateRange,
 } from "../../utils/adminDateFilter";
+import Icon from "../Icon";
 
 export type { AccountStatus, ManagedAccount } from "../../ports/accountRepository";
 
@@ -125,7 +126,7 @@ export default function AccountsPanel({
       <div className="admin-stats">
         <div className="stat-card">
           <span className="stat-icon" aria-hidden="true">
-            {entityLabel == "consumidor" ? "👥" : "🏪"}
+            <Icon name={entityLabel === "consumidor" ? "people" : "store"} />
           </span>
           <div>
             <p className="stat-value">{accounts.length}</p>
@@ -134,7 +135,7 @@ export default function AccountsPanel({
         </div>
         <div className="stat-card">
           <span className="stat-icon" aria-hidden="true">
-            🟢
+            <Icon name="checkCircle" />
           </span>
           <div>
             <p className="stat-value">{counts.get("activa")}</p>
@@ -143,7 +144,7 @@ export default function AccountsPanel({
         </div>
         <div className="stat-card">
           <span className="stat-icon" aria-hidden="true">
-            🔴
+            <Icon name="circleX" />
           </span>
           <div>
             <p className="stat-value">{counts.get("suspendida")}</p>
@@ -152,7 +153,7 @@ export default function AccountsPanel({
         </div>
         <div className="stat-card">
           <span className="stat-icon" aria-hidden="true">
-            🕓
+            <Icon name="clock" />
           </span>
           <div>
             <p className="stat-value">{counts.get("pendiente")}</p>
@@ -163,9 +164,11 @@ export default function AccountsPanel({
 
       <div className="admin-panel">
         <div className="admin-toolbar">
-          <div className="search-field">
-            <span aria-hidden="true">🔍</span>
+          <div className="search-field" role="search">
+            <span aria-hidden="true"><Icon name="search" /></span>
             <input
+              type="search"
+              aria-label={`Buscar ${entityLabelPlural} por nombre o correo`}
               value={query}
               onChange={(e) => updateFilter(setQuery)(e.target.value)}
               placeholder={`Buscar ${entityLabelPlural} por nombre o correo`}
@@ -242,7 +245,7 @@ export default function AccountsPanel({
                             setPending({ account: a, action: "activar" })
                           }
                         >
-                          ✅
+                          <Icon name="check" />
                         </button>
                       )}
                       {a.status !== "suspendida" && (
@@ -254,7 +257,7 @@ export default function AccountsPanel({
                             setPending({ account: a, action: "suspender" })
                           }
                         >
-                          ⛔
+                          <Icon name="ban" />
                         </button>
                       )}
                       <button
@@ -265,7 +268,7 @@ export default function AccountsPanel({
                           setPending({ account: a, action: "eliminar" })
                         }
                       >
-                        🗑️
+                        <Icon name="trash" />
                       </button>
                     </div>
                   </td>
@@ -294,14 +297,14 @@ export default function AccountsPanel({
           onClick={() => setPage(Math.max(1, currentPage - 1))}
           disabled={currentPage === 1}
             >
-              ◀
+              <Icon name="chevronLeft" />
             </button>
             <button
               type="button"
               onClick={() => setPage(Math.min(totalPages, currentPage + 1))}
               disabled={currentPage === totalPages}
             >
-              ▶
+              <Icon name="chevronRight" />
             </button>
           </div>
         </div>

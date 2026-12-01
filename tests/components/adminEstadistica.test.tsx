@@ -133,6 +133,7 @@ describe('consulta administrativa de compras', () => {
     )
     fireEvent.click(screen.getByRole('button', { name: 'Cargar más' }))
     expect(onLoadMore).toHaveBeenCalledOnce()
+    expect(screen.getByText(/S\/\s?25\.00/)).toBeTruthy()
   })
 
   it('presenta errores y carga', () => {

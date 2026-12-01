@@ -12,6 +12,9 @@
   --admin-warning-bg: #fef6e7;
   --admin-danger: #b91c1c;
   --admin-danger-bg: #fdecec;
+  --admin-chart-reservations: #0b8140;
+  --admin-chart-consumers: #3478c8;
+  --admin-chart-stores: #d58a16;
 
   max-width: 1100px;
   margin: 0 auto;
@@ -34,6 +37,9 @@ html[data-theme="dark"] .admin-page {
   --admin-warning-bg: #3b2d1c;
   --admin-danger: #f09b9b;
   --admin-danger-bg: #3b2222;
+  --admin-chart-reservations: #44c783;
+  --admin-chart-consumers: #72aaf0;
+  --admin-chart-stores: #f0b858;
 }
 
 .admin-hero {
@@ -226,6 +232,138 @@ html[data-theme="dark"] .admin-page {
 .admin-recent-stat-card span {
   color: var(--admin-muted);
   font-size: 0.78rem;
+}
+
+.admin-analytics {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.admin-analytics-header h2 {
+  margin: 0 0 0.35rem;
+  font-size: 1.25rem;
+}
+
+.admin-analytics-header p {
+  margin: 0;
+  color: var(--admin-muted);
+}
+
+.admin-analytics-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.admin-analytics-summary-card,
+.admin-analytics-chart-card {
+  border: 1px solid var(--admin-border);
+  border-radius: 0.9rem;
+  background: var(--admin-surface);
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
+}
+
+.admin-analytics-summary-card {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 0.25rem 0.65rem;
+  padding: 1rem;
+}
+
+.admin-analytics-summary-card > span:nth-child(2) {
+  color: var(--admin-muted);
+  font-size: 0.85rem;
+}
+
+.admin-analytics-summary-card strong {
+  grid-column: 2;
+  color: var(--admin-ink);
+  font-size: 1.5rem;
+}
+
+.admin-analytics-dot {
+  display: inline-block;
+  width: 0.65rem;
+  height: 0.65rem;
+  flex: 0 0 auto;
+  border-radius: 50%;
+}
+
+.admin-analytics-dot-reservations {
+  background: var(--admin-chart-reservations);
+}
+
+.admin-analytics-dot-consumers {
+  background: var(--admin-chart-consumers);
+}
+
+.admin-analytics-dot-stores {
+  background: var(--admin-chart-stores);
+}
+
+.admin-analytics-chart-card {
+  min-width: 0;
+  padding: 1.25rem 1rem 0.75rem;
+}
+
+.admin-analytics-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.25rem;
+  margin: 0 0 0.75rem 2.5rem;
+}
+
+.admin-analytics-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: var(--admin-muted);
+  font-size: 0.8rem;
+}
+
+.admin-analytics-chart-scroll {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.admin-analytics-chart {
+  display: block;
+  width: 100%;
+  min-width: 580px;
+  height: auto;
+  overflow: visible;
+}
+
+.admin-analytics-gridline {
+  stroke: var(--admin-border);
+  stroke-width: 1;
+}
+
+.admin-analytics-axis-label {
+  fill: var(--admin-muted);
+  font-size: 11px;
+  font-family: inherit;
+}
+
+.admin-analytics-bar {
+  transition: opacity 0.15s ease;
+}
+
+.admin-analytics-bar:hover {
+  opacity: 0.75;
+}
+
+.admin-analytics-bar-reservations {
+  fill: var(--admin-chart-reservations);
+}
+
+.admin-analytics-bar-consumers {
+  fill: var(--admin-chart-consumers);
+}
+
+.admin-analytics-bar-stores {
+  fill: var(--admin-chart-stores);
 }
 
 .admin-purchases-list {
@@ -474,6 +612,9 @@ html[data-theme="dark"] .admin-global-stats .stat-icon {
   }
   .admin-recent-statistics-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .admin-analytics-summary {
+    grid-template-columns: 1fr;
   }
 }
 

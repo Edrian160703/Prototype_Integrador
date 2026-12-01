@@ -5,7 +5,7 @@ import useAdminReservations from './useAdminReservations'
 import useAdminOffers from './useAdminOffers'
 import useAdminPurchases from './useAdminPurchases'
 
-export type AdminTab = 'resumen' | 'usuarios' | 'comercios' | 'productos' | 'reservas' | 'ofertas' | 'compras'
+export type AdminTab = 'resumen' | 'estadisticas' | 'usuarios' | 'comercios' | 'productos' | 'reservas' | 'ofertas' | 'compras'
 
 export default function useAdminDashboard() {
   const [activeTab, setActiveTab] = useState<AdminTab>('resumen')

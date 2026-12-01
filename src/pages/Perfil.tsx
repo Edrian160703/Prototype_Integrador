@@ -5,6 +5,7 @@ import ProfileConsumerForm from '../components/ProfileConsumerForm'
 import ProfileStoreForm from '../components/ProfileStoreForm'
 import MisReservas from '../components/MisReservas'
 import MisPublicaciones from '../components/MisPublicaciones'
+import Icon from '../components/Icon'
 import '../styles/perfil.css'
 
 export default function Perfil() {
@@ -56,7 +57,7 @@ export default function Perfil() {
           <h1>{displayName}</h1>
           <p>{isStore ? 'Personaliza los datos de tu comercio.' : 'Personaliza tu cuenta y tus preferencias.'}</p>
           <span className={`account-type-badge${isStore ? ' account-type-badge-store' : ''}`}>
-            <span aria-hidden="true">{isStore ? '🏪' : '🛒'}</span>
+            <Icon name={isStore ? 'store' : 'shoppingCart'} />
             {isStore ? 'Comercio' : 'Consumidor'}
           </span>
         </div>
