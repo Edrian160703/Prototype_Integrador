@@ -14,6 +14,17 @@ export function isValidDateOnly(value: string): boolean {
     && date.getUTCDate() === day
 }
 
+export function currentDateOnly(): string {
+  return currentLocalDateTime().slice(0, 10)
+}
+
+export function currentLocalDateTime(): string {
+  const now = new Date()
+  return new Date(now.getTime() - now.getTimezoneOffset() * 60_000)
+    .toISOString()
+    .slice(0, 16)
+}
+
 export function sameCalendarDate(left: string, right: string): boolean {
   if (!isValidDateOnly(left) || !isValidDateOnly(right)) return false
   return toUtcDate(left).getTime() === toUtcDate(right).getTime()

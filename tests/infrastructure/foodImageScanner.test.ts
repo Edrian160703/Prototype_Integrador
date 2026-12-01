@@ -31,6 +31,21 @@ describe('parseFoodScanResponse', () => {
     expect(parseFoodScanResponse('{}').isFood).toBe(false)
   })
 
+  it('lee la coincidencia del nombre y valida su confianza', () => {
+    const result = parseFoodScanResponse(JSON.stringify({
+      is_food: true,
+      confidence: 0.95,
+      label: 'pan',
+      reason: '',
+      matches_product_name: false,
+      match_confidence: 0.92,
+    }))
+
+    expect(result.matchesProductName).toBe(false)
+    expect(result.matchConfidence).toBe(0.92)
+    expect(parseFoodScanResponse('{"match_confidence":2}').matchConfidence).toBeUndefined()
+  })
+
   it('no expone la etiqueta técnica de Gemini en el rechazo', () => {
     expect(rejectionMessage({ isFood: false, confidence: 1, label: 'auto', reason: '' }))
       .toBe('La imagen principal debe mostrar claramente un alimento.')

@@ -168,12 +168,16 @@ export default function AdminAccountInspector({
                         )}
                         <dl className="admin-account-detail-offer-info">
                           <div>
-                            <dt>Precio de oferta</dt>
-                            <dd>{formatCurrency(offer.data.precio_oferta)}</dd>
+                            <dt>Precio original</dt>
+                            <dd>
+                              {offer.data.precio_original > offer.data.precio_oferta
+                                ? <del>{formatCurrency(offer.data.precio_original)}</del>
+                                : formatCurrency(offer.data.precio_original)}
+                            </dd>
                           </div>
                           <div>
-                            <dt>Precio original</dt>
-                            <dd>{formatCurrency(offer.data.precio_original)}</dd>
+                            <dt>Precio de oferta</dt>
+                            <dd>{formatCurrency(offer.data.precio_oferta)}</dd>
                           </div>
                           <div>
                             <dt>Disponibles</dt>
