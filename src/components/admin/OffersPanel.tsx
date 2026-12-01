@@ -5,6 +5,7 @@ import {
   paginateAdminItems,
 } from "../../utils/adminPanelData";
 import type { OfertaConComercio } from "../../types/oferta";
+import Icon from "../Icon";
 
 type OfferStatus = "vigente" | "vencida" | "agotada";
 type OfferStatusFilter = "todos" | OfferStatus;
@@ -94,28 +95,28 @@ export default function OffersPanel({ offers }: { offers: OfertaConComercio[] })
     <div className="admin-panel-wrap">
       <div className="admin-stats">
         <div className="stat-card">
-          <span className="stat-icon" aria-hidden="true">🏷️</span>
+          <span className="stat-icon" aria-hidden="true"><Icon name="tag" /></span>
           <div>
             <p className="stat-value">{offers.length}</p>
             <p className="stat-label">Total de ofertas</p>
           </div>
         </div>
         <div className="stat-card">
-          <span className="stat-icon" aria-hidden="true">🟢</span>
+          <span className="stat-icon" aria-hidden="true"><Icon name="checkCircle" /></span>
           <div>
             <p className="stat-value">{counts.vigente}</p>
             <p className="stat-label">Vigentes</p>
           </div>
         </div>
         <div className="stat-card">
-          <span className="stat-icon" aria-hidden="true">🕓</span>
+          <span className="stat-icon" aria-hidden="true"><Icon name="clock" /></span>
           <div>
             <p className="stat-value">{counts.vencida}</p>
             <p className="stat-label">Vencidas</p>
           </div>
         </div>
         <div className="stat-card">
-          <span className="stat-icon" aria-hidden="true">🔴</span>
+          <span className="stat-icon" aria-hidden="true"><Icon name="circleX" /></span>
           <div>
             <p className="stat-value">{counts.agotada}</p>
             <p className="stat-label">Agotadas</p>
@@ -125,9 +126,10 @@ export default function OffersPanel({ offers }: { offers: OfertaConComercio[] })
 
       <div className="admin-panel">
         <div className="admin-toolbar">
-          <div className="search-field">
-            <span aria-hidden="true">🔍</span>
+          <div className="search-field" role="search">
+            <span aria-hidden="true"><Icon name="search" /></span>
             <input
+              type="search"
               aria-label="Buscar ofertas"
               value={query}
               onChange={(event) => updateFilter(setQuery)(event.target.value)}
@@ -220,14 +222,14 @@ export default function OffersPanel({ offers }: { offers: OfertaConComercio[] })
               onClick={() => setPage(Math.max(1, currentPage - 1))}
               disabled={currentPage === 1}
             >
-              ◀
+              <Icon name="chevronLeft" />
             </button>
             <button
               type="button"
               onClick={() => setPage(Math.min(totalPages, currentPage + 1))}
               disabled={currentPage === totalPages}
             >
-              ▶
+              <Icon name="chevronRight" />
             </button>
           </div>
         </div>

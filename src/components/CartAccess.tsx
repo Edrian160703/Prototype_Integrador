@@ -1,6 +1,7 @@
 import { lazy, Suspense, useState } from 'react'
 import { useCartCount } from '../context/CartContext'
 import { useUserProfile } from '../context/AuthContext'
+import Icon from './Icon'
 
 const CartPanel = lazy(() => import('./CartPanel'))
 
@@ -18,7 +19,7 @@ export default function CartAccess() {
         aria-label="Carrito de compras"
         onClick={() => setCartOpen(true)}
       >
-        🛒
+        <Icon name="shoppingCart" size={22} />
         {totalItems > 0 && <span className="cart-count">{totalItems}</span>}
       </button>
       {cartOpen && (

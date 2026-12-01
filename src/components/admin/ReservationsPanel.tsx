@@ -3,6 +3,7 @@ import type { EstadoReserva, ReservaDocument } from '../../types/reserva'
 import { countAdminStatuses, filterAdminItems, paginateAdminItems } from '../../utils/adminPanelData'
 import { formatRelative } from '../../utils/adminFormatters'
 import ConfirmDialog from './ConfirmDialog'
+import Icon from '../Icon'
 
 const STATUSES: readonly EstadoReserva[] = ['pendiente', 'confirmada', 'cancelada']
 const STATUS_LABELS: Record<EstadoReserva, string> = {
@@ -126,7 +127,7 @@ export default function ReservationsPanel({
         {STATUSES.map((status) => (
           <div className="stat-card" key={status}>
             <span className="stat-icon" aria-hidden="true">
-              {status === 'pendiente' ? '🕓' : status === 'confirmada' ? '🟢' : '🔴'}
+              <Icon name={status === 'pendiente' ? 'clock' : status === 'confirmada' ? 'checkCircle' : 'circleX'} />
             </span>
             <div>
               <p className="stat-value">{counts.get(status)}</p>
@@ -135,7 +136,7 @@ export default function ReservationsPanel({
           </div>
         ))}
         <div className="stat-card">
-          <span className="stat-icon" aria-hidden="true">📋</span>
+          <span className="stat-icon" aria-hidden="true"><Icon name="clipboard" /></span>
           <div>
             <p className="stat-value">{reservations.length}</p>
             <p className="stat-label">Total de reservas</p>
@@ -145,9 +146,10 @@ export default function ReservationsPanel({
 
       <div className="admin-panel">
         <div className="admin-toolbar">
-          <div className="search-field">
-            <span aria-hidden="true">🔍</span>
+          <div className="search-field" role="search">
+            <span aria-hidden="true"><Icon name="search" /></span>
             <input
+              type="search"
               aria-label="Buscar reservas"
               value={query}
               onChange={(event) => updateFilter(setQuery)(event.target.value)}
@@ -242,7 +244,7 @@ export default function ReservationsPanel({
                           aria-label={`Cancelar reserva ${reservation.id_reserva}`}
                           onClick={() => requestStatus(reservation, 'cancelada')}
                         >
-                          ↩
+                          <Icon name="close" />
                         </button>
                       )}
                       <button

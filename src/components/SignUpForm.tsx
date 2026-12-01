@@ -1,6 +1,7 @@
 import { type FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import useSignupForm from '../hooks/useSignupForm'
+import Icon from './Icon'
 
 export default function SignUpForm() {
   const navigate = useNavigate()
@@ -48,7 +49,7 @@ export default function SignUpForm() {
               onClick={() => setRole(presentation.signupRole)}
               aria-pressed={role === presentation.signupRole}
             >
-              <span className="role-icon" aria-hidden="true">{presentation.icon}</span>
+              <span className="role-icon"><Icon name={presentation.icon} size={22} /></span>
               <span><strong>{presentation.title}</strong><small>{presentation.description}</small></span>
               <span className="role-check" aria-hidden="true">{role === presentation.signupRole ? '✓' : ''}</span>
             </button>
@@ -70,7 +71,7 @@ export default function SignUpForm() {
             <div className="field-label-row"><label htmlFor="signup-password">Contraseña</label><span className="password-hint">Mínimo 8 caracteres</span></div>
             <div className="password-field">
               <input id="signup-password" type={formShowPassword ? 'text' : 'password'} value={values.password} onChange={(event) => updateField('password', event.target.value)} placeholder="Crea una contraseña segura" aria-invalid={Boolean(errors.password)} />
-              <button type="button" className="toggle-pass" onClick={() => setFormShowPassword((current) => !current)} aria-label={formShowPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}>{formShowPassword ? '🙈' : '👁'}</button>
+              <button type="button" className="toggle-pass" onClick={() => setFormShowPassword((current) => !current)} aria-label={formShowPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}><Icon name={formShowPassword ? 'eyeOff' : 'eye'} /></button>
             </div>
             {values.password && <div className={`strength strength-${passwordStrength.score}`}><span className="strength-bar"><i /></span><span>{passwordStrength.label}</span></div>}
             {errors.password && <span className="field-error">{errors.password}</span>}
@@ -82,7 +83,7 @@ export default function SignUpForm() {
         </form>
 
         <div className="divider-text">— o continúa con —</div>
-        <button type="button" className="google-btn" onClick={handleGoogle} disabled={googleLoading}>{googleLoading ? 'Conectando...' : '🔴 Continuar con Google'}</button>
+        <button type="button" className="google-btn" onClick={handleGoogle} disabled={googleLoading}>{googleLoading ? 'Conectando...' : 'Continuar con Google'}</button>
         <p className="signup-terms">Al continuar aceptas nuestros términos de servicio y política de privacidad.</p>
       </div>
     </section>

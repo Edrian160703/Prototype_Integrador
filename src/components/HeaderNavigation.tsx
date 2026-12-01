@@ -1,5 +1,6 @@
 import { Link, NavLink } from 'react-router-dom'
 import { useAuthSession, useUserProfile } from '../context/AuthContext'
+import logo from '../assets/images/foodback-logo.png'
 
 const LINKS = [
   { to: '/', label: 'Inicio', end: true },
@@ -26,11 +27,7 @@ export default function HeaderNavigation({
   return (
     <>
       <Link className="logo" to="/" onClick={onClose}>
-        <span className="logo-mark" aria-hidden="true">♻</span>
-        <span>
-          <span className="logo-text">FOODBACK</span>
-          <small className="logo-tagline">Buena comida, segunda oportunidad</small>
-        </span>
+        <img className="brand-logo" src={logo} alt="FoodBack" />
       </Link>
 
       <nav className={`nav${navOpen ? ' open' : ''}`}>

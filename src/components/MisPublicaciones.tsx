@@ -3,6 +3,8 @@ import useMisPublicaciones from '../hooks/useMisPublicaciones'
 import { CATEGORIAS_VISUALES } from '../config/ofertaCategories'
 import type { OwnedOferta } from '../types/oferta'
 import { toLocalDateTime } from '../utils/publicacionEditor'
+import Icon from './Icon'
+import { formatPEN } from '../utils/currency'
 
 interface Props {
   uid: string
@@ -29,7 +31,7 @@ export default function MisPublicaciones({ uid }: Props) {
   return (
     <section className="profile-section my-publications" aria-labelledby="my-publications-title">
       <header className="profile-section-head">
-        <span className="profile-section-icon" aria-hidden="true">📦</span>
+        <span className="profile-section-icon"><Icon name="package" /></span>
         <div>
           <h2 id="my-publications-title">Mis Publicaciones</h2>
           <p>Administra los productos publicados por tu comercio.</p>
@@ -55,7 +57,7 @@ export default function MisPublicaciones({ uid }: Props) {
                 <span className="profile-publication-category">{category?.label ?? 'Producto'}</span>
                 <h3>{oferta.data.nombre_producto}</h3>
                 <p>{oferta.data.descripcion}</p>
-                <strong>S/ {oferta.data.precio_oferta.toFixed(2)}</strong>
+                <strong>{formatPEN(oferta.data.precio_oferta)}</strong>
               </div>
               <div className="profile-publication-actions">
                 <button type="button" className="btn btn-outline" onClick={() => selectOferta(oferta)}>

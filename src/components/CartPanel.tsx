@@ -3,6 +3,8 @@ import { useState } from 'react'
 import { useCartManagement, useCartSummary } from '../context/CartContext'
 import { useAuthSession } from '../context/AuthContext'
 import CheckoutModal from './checkout/CheckoutModal'
+import Icon from './Icon'
+import { formatPEN } from '../utils/currency'
 
 interface CartPanelProps {
   open: boolean
@@ -72,14 +74,14 @@ export default function CartPanel({ open, onClose }: CartPanelProps) {
                       </button>
                     </div>
                   </div>
-                  <div className="cart-item-price">S/ {(item.price * item.quantity).toFixed(2)}</div>
+                  <div className="cart-item-price">{formatPEN(item.price * item.quantity)}</div>
                   <button
                     type="button"
                     className="cart-item-remove"
                     aria-label="Quitar del carrito"
                     onClick={() => removeFromCart(item.id)}
                   >
-                    🗑
+                    <Icon name="trash" />
                   </button>
                 </div>
               ))}
@@ -87,7 +89,7 @@ export default function CartPanel({ open, onClose }: CartPanelProps) {
 
             <div className="cart-panel-footer">
               <span>Total</span>
-              <strong>S/ {totalPrice.toFixed(2)}</strong>
+              <strong>{formatPEN(totalPrice)}</strong>
             </div>
             {error && <p className="cart-error">{error}</p>}
             <button

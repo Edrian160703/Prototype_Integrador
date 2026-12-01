@@ -6,6 +6,7 @@ import {
   normalizeDecimalOnBlur,
   NOMBRE_MAX,
 } from '../utils/ofertaForm'
+import Icon from './Icon'
 
 export default function PublicarOfertaForm() {
   const {
@@ -55,7 +56,7 @@ export default function PublicarOfertaForm() {
       {/* ---------- Datos del producto ---------- */}
       <section className="profile-section" aria-labelledby="oferta-producto-title">
         <header className="profile-section-head">
-          <span className="profile-section-icon" aria-hidden="true">🥐</span>
+          <span className="profile-section-icon"><Icon name="bakery" /></span>
           <div>
             <h2 id="oferta-producto-title">Datos del producto</h2>
             <p>Describe el excedente que quieres ofrecer a tu comunidad.</p>
@@ -120,7 +121,7 @@ export default function PublicarOfertaForm() {
       {/* ---------- Precio y disponibilidad ---------- */}
       <section className="profile-section" aria-labelledby="oferta-precio-title">
         <header className="profile-section-head">
-          <span className="profile-section-icon" aria-hidden="true">💰</span>
+          <span className="profile-section-icon"><Icon name="money" /></span>
           <div>
             <h2 id="oferta-precio-title">Precio y disponibilidad</h2>
             <p>Define el descuento y cuántas unidades tienes para ofrecer.</p>
@@ -160,7 +161,7 @@ export default function PublicarOfertaForm() {
 
         {descuentoValido && (
           <p className="oferta-descuento-tag">
-            🏷️ {porcentajeDescuento}% de descuento
+            <><Icon name="tag" size={16} /> {porcentajeDescuento}% de descuento</>
           </p>
         )}
 
@@ -191,7 +192,7 @@ export default function PublicarOfertaForm() {
       {/* ---------- Recojo ---------- */}
       <section className="profile-section" aria-labelledby="oferta-recojo-title">
         <header className="profile-section-head">
-          <span className="profile-section-icon" aria-hidden="true">🕒</span>
+          <span className="profile-section-icon"><Icon name="clock" /></span>
           <div>
             <h2 id="oferta-recojo-title">Recojo del pedido</h2>
             <p>Indica cuándo y hasta qué momento estará disponible esta oferta.</p>
@@ -277,7 +278,7 @@ export default function PublicarOfertaForm() {
 
       <section className="profile-section" aria-labelledby="oferta-vencimiento-title">
         <header className="profile-section-head">
-          <span className="profile-section-icon" aria-hidden="true">📅</span>
+          <span className="profile-section-icon"><Icon name="calendar" /></span>
           <div>
             <h2 id="oferta-vencimiento-title">Vencimiento del producto</h2>
             <p>La fecha y su fotografía son obligatorias y deben coincidir.</p>
@@ -345,7 +346,7 @@ export default function PublicarOfertaForm() {
       {/* ---------- Imagen ---------- */}
       <section className="profile-section" aria-labelledby="oferta-imagen-title">
         <header className="profile-section-head">
-          <span className="profile-section-icon" aria-hidden="true">🖼️</span>
+          <span className="profile-section-icon"><Icon name="image" /></span>
           <div>
             <h2 id="oferta-imagen-title">Imagen del producto</h2>
             <p>Una buena foto aumenta las probabilidades de que reserven tu oferta.</p>

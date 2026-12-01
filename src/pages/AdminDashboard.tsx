@@ -15,15 +15,19 @@ import AdminOverview from "../components/admin/AdminOverview";
 import AdminAccountInspector from "../components/admin/AdminAccountInspector";
 import PurchasesPanel from "../components/admin/PurchasesPanel";
 import type { CompraDocument } from "../types/compra";
+import Icon from "../components/Icon";
+import type { IconName } from "../components/Icon";
+import AdminAnalytics from "../components/admin/AdminAnalytics";
 
-const TABS: { key: AdminTab; label: string; icon: string }[] = [
-  { key: "resumen", label: "Resumen", icon: "📊" },
-  { key: "usuarios", label: "Consumidores", icon: "👤" },
-  { key: "comercios", label: "Comercios", icon: "🏪" },
-  { key: "productos", label: "Productos", icon: "📦" },
-  { key: "reservas", label: "Reservas", icon: "🧾" },
-  { key: "ofertas", label: "Ofertas", icon: "🏷️" },
-  { key: "compras", label: "Compras", icon: "💳" },
+const TABS: { key: AdminTab; label: string; icon: IconName }[] = [
+  { key: "resumen", label: "Resumen", icon: "chart" },
+  { key: "estadisticas", label: "Estadísticas", icon: "trendingUp" },
+  { key: "usuarios", label: "Consumidores", icon: "person" },
+  { key: "comercios", label: "Comercios", icon: "store" },
+  { key: "productos", label: "Productos", icon: "package" },
+  { key: "reservas", label: "Reservas", icon: "clipboard" },
+  { key: "ofertas", label: "Ofertas", icon: "tag" },
+  { key: "compras", label: "Compras", icon: "creditCard" },
 ];
 
 interface AdminSnapshot {
@@ -162,7 +166,7 @@ function AdminDashboardContent() {
 
       <div className="admin-stats admin-global-stats" aria-label="Resumen de la plataforma">
         <div className="stat-card admin-platform-stat-consumer">
-          <span className="stat-icon" aria-hidden="true">👤</span>
+          <span className="stat-icon"><Icon name="person" /></span>
           <div>
             <p className="stat-value">
               {snapshot.users === null
@@ -173,7 +177,7 @@ function AdminDashboardContent() {
           </div>
         </div>
         <div className="stat-card admin-platform-stat-commerce">
-          <span className="stat-icon" aria-hidden="true">🏪</span>
+          <span className="stat-icon"><Icon name="store" /></span>
           <div>
             <p className="stat-value">
               {snapshot.stores === null
@@ -184,7 +188,7 @@ function AdminDashboardContent() {
           </div>
         </div>
         <div className="stat-card admin-platform-stat-product">
-          <span className="stat-icon" aria-hidden="true">📦</span>
+          <span className="stat-icon"><Icon name="package" /></span>
           <div>
             <p className="stat-value">
               {snapshot.products === null
@@ -195,7 +199,7 @@ function AdminDashboardContent() {
           </div>
         </div>
         <div className="stat-card admin-platform-stat-reservation">
-          <span className="stat-icon" aria-hidden="true">🕓</span>
+          <span className="stat-icon"><Icon name="clock" /></span>
           <div>
             <p className="stat-value">
               {snapshot.reservations === null
@@ -227,7 +231,7 @@ function AdminDashboardContent() {
               className={`admin-tab${activeTab === tab.key ? " admin-tab-active" : ""}`}
               onClick={() => setActiveTab(tab.key)}
             >
-              <span aria-hidden="true">{tab.icon}</span>
+              <span aria-hidden="true"><Icon name={tab.icon} /></span>
               {tab.label}
             </button>
           ))}
@@ -259,6 +263,23 @@ function AdminDashboardContent() {
               onSelectTab={setActiveTab}
             />
           </div>
+
+          {activeTab === "estadisticas" && (
+            <div
+              className="admin-tab-panel"
+              id="admin-panel-estadisticas"
+              role="tabpanel"
+              aria-labelledby="admin-tab-estadisticas"
+            >
+              <AdminAnalytics
+                users={snapshot.users}
+                stores={snapshot.stores}
+                reservations={snapshot.reservations}
+                accountsError={accountsLoadError}
+                reservationsError={reservationsLoadError}
+              />
+            </div>
+          )}
 
           {activeTab === "usuarios" && (
             <div

@@ -81,6 +81,15 @@ img {
     box-shadow 0.15s ease;
   white-space: nowrap;
 }
+.offer-card-rating svg,
+.offer-card-dist svg,
+.reserva-window-place svg,
+.reserva-exclusiva-place svg,
+.reserva-exclusiva-meta-label svg,
+.checkout-pickup-place svg {
+  display: inline-block;
+  vertical-align: middle;
+}
 .btn:focus-visible {
   outline: 2px solid var(--green-primary);
   outline-offset: 2px;
@@ -144,39 +153,16 @@ img {
 .logo {
   display: flex;
   align-items: center;
-  gap: 10px;
-  font-weight: 800;
-  line-height: 0.95;
   flex-shrink: 0;
 }
 
-.logo-mark {
-  width: 38px;
-  height: 38px;
-  border-radius: 50%;
-  background: var(--green-dark);
-  color: #c8ef8d;
-
-  display: grid;
-  place-items: center;
-
-  font-size: 18px;
-  border: 2px solid #c7e99a;
-  flex-shrink: 0;
+.brand-logo {
+  width: 180px;
+  height: auto;
 }
 
-.logo-text {
-  font-size: 15px;
-  letter-spacing: 0.5px;
-}
-
-.logo-tagline {
-  display: block;
-  font-size: 8px;
-  color: #4e9a74;
-  font-weight: 600;
-  margin-top: 4px;
-  letter-spacing: 0.2px;
+.footer-logo .brand-logo {
+  filter: brightness(0) invert(1);
 }
 
 .nav {
@@ -232,6 +218,9 @@ img {
   color: var(--text-gray);
   cursor: pointer;
   line-height: 1;
+}
+.fav-badge.is-favorite svg {
+  fill: currentColor;
 }
 
 .icon-btn:hover {
@@ -573,6 +562,14 @@ img {
   cursor: pointer;
   font-size: 16px;
 }
+.search-box button svg {
+  display: inline-block;
+  vertical-align: middle;
+}
+.search-box:focus-within {
+  border-color: var(--green-primary);
+  box-shadow: 0 0 0 3px rgba(11, 129, 64, 0.14);
+}
 .hero-actions {
   display: flex;
   gap: 12px;
@@ -616,7 +613,8 @@ img {
   align-items: center;
 }
 .float-card .emoji {
-  font-size: 20px;
+  color: var(--green-primary);
+  flex: 0 0 auto;
 }
 .float-card .fc-sub {
   font-weight: 500;
@@ -666,6 +664,9 @@ img {
   color: #e05353;
   font-size: 16px;
 }
+.badge-round .heart svg {
+  fill: currentColor;
+}
 
 /* ---------- sections ---------- */
 .section {
@@ -707,6 +708,8 @@ img {
   background: #fff;
   white-space: nowrap;
   font-size: 13px;
+  font-family: inherit;
+  color: inherit;
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -1125,6 +1128,8 @@ img {
 .stars {
   color: #e39c00;
   margin: 4px 0;
+  display: flex;
+  gap: 2px;
 }
 
 /* ---------- PARA NEGOCIOS ---------- */
@@ -2124,9 +2129,6 @@ img {
   .header {
     padding: 0 4px;
   }
-  .logo-tagline {
-    display: none;
-  }
   .header-right {
     gap: 8px;
   }
@@ -2618,10 +2620,6 @@ html[data-theme="dark"] .form-section-title {
     padding: 0;
   }
 
-  .logo-tagline {
-    display: none;
-  }
-
   .header-right .btn,
   .icon-btn {
     display: none;
@@ -2909,16 +2907,11 @@ html[data-theme="dark"] .form-section-title {
   }
 
   .logo {
-    gap: 6px;
+    max-width: 128px;
   }
 
-  .logo-mark {
-    width: 34px;
-    height: 34px;
-  }
-
-  .logo-text {
-    font-size: 13px;
+  .brand-logo {
+    width: 128px;
   }
 
   .header-right {

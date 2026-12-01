@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import logo from '../assets/images/foodback-logo.png'
 
 export default function Footer() {
   return (
@@ -6,11 +7,8 @@ export default function Footer() {
       <div className="container">
         <div className="footer-grid">
           <div className="footer-brand">
-            <div className="logo" style={{ color: '#fff' }}>
-              <span className="logo-mark" aria-hidden="true">♻</span>
-              <span>
-                <span className="logo-text">FOODBACK</span>
-              </span>
+            <div className="logo footer-logo">
+              <img className="brand-logo" src={logo} alt="FoodBack" />
             </div>
             <p>Conectamos negocios y personas para salvar comida en buen estado antes de que se desperdicie.</p>
           </div>

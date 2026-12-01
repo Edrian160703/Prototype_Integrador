@@ -1,5 +1,7 @@
 import type { CartItem } from '../../types/cart'
 import { maskDni } from '../../utils/dniMask'
+import Icon from '../Icon'
+import { formatPEN } from '../../utils/currency'
 
 interface StorePaymentNoticeProps {
   dni: string
@@ -29,7 +31,7 @@ export default function StorePaymentNotice({ dni, total, items }: StorePaymentNo
 
   return (
     <div className="checkout-notice" role="note">
-      <strong>Pagarás S/ {total.toFixed(2)} al recoger tu pedido.</strong>
+      <strong>Pagarás {formatPEN(total)} al recoger tu pedido.</strong>
       <p>
         Presenta tu DNI en la tienda para validar tu identidad
         {maskedDni ? <> (reserva registrada con el DNI <b>{maskedDni}</b>)</> : null}.
@@ -42,7 +44,7 @@ export default function StorePaymentNotice({ dni, total, items }: StorePaymentNo
           <ul>
             {locations.map(({ place, address, reference }) => (
               <li key={`${place}|${address ?? ''}|${reference ?? ''}`}>
-                <span className="checkout-pickup-place">📍 {place}</span>
+                <span className="checkout-pickup-place"><Icon name="location" size={16} /> {place}</span>
                 {address && <span>{address}</span>}
                 {reference && <small>Referencia: {reference}</small>}
                 {!address && !reference && <small>El local no registró su dirección.</small>}

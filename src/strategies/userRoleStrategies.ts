@@ -2,6 +2,7 @@ import type {
   InitialUserProfile,
   UserRole,
 } from '../types/user'
+import type { IconName } from '../components/Icon'
 
 export type SignupRole = 'consumer' | 'business'
 
@@ -22,7 +23,7 @@ export interface SignupPresentation {
   signupRole: SignupRole
   title: string
   description: string
-  icon: string
+  icon: IconName
   nameLabel: string
   namePlaceholder: string
   missingNameMessage: string
@@ -43,7 +44,7 @@ class ConsumerRoleStrategy implements UserSignupStrategy {
     signupRole: 'consumer',
     title: 'Consumidor',
     description: 'Encuentra ofertas cerca de ti',
-    icon: '🛒',
+    icon: 'shoppingCart',
     nameLabel: 'Nombre completo',
     namePlaceholder: 'Ej. Ana García',
     missingNameMessage: 'Ingresa tu nombre completo.',
@@ -63,7 +64,7 @@ class BusinessRoleStrategy implements UserSignupStrategy {
     signupRole: 'business',
     title: 'Comercio',
     description: 'Publica tus excedentes',
-    icon: '🏪',
+    icon: 'store',
     nameLabel: 'Nombre del representante',
     namePlaceholder: 'Ej. Ana García, representante',
     missingNameMessage: 'Ingresa el nombre del representante.',

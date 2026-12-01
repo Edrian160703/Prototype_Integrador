@@ -1,8 +1,10 @@
 import { Link } from 'react-router-dom'
 import chef from '../assets/images/chef.jpg'
+import Icon from '../components/Icon'
+import type { IconName } from '../components/Icon'
 
 interface Benefit {
-  icon: string
+  icon: IconName
   title: string
   desc: string
 }
@@ -14,10 +16,10 @@ interface ProcessStep {
 }
 
 const benefits: Benefit[] = [
-  { icon: '💲', title: 'Genera ingresos extras', desc: 'Convierte tus excedentes en ventas. En lugar de descartar, vende con descuento y recupera parte de tu inversión.' },
-  { icon: '📊', title: 'Aumenta tu visibilidad', desc: 'Tu negocio aparece en el mapa de FoodBack y llega a miles de usuarios activos en Lima que buscan buenas ofertas.' },
-  { icon: '♻', title: 'Reduce el desperdicio', desc: 'Mejora tu huella ambiental y comunica a tus clientes tu compromiso con la sostenibilidad y el planeta.' },
-  { icon: '🛡', title: 'Sin riesgos ni costos fijos', desc: 'Regístrate gratis. Solo pagas una pequeña comisión por cada venta exitosa. Sin sorpresas, sin letra chica.' },
+  { icon: 'money', title: 'Genera ingresos extras', desc: 'Convierte tus excedentes en ventas. En lugar de descartar, vende con descuento y recupera parte de tu inversión.' },
+  { icon: 'chart', title: 'Aumenta tu visibilidad', desc: 'Tu negocio aparece en el mapa de FoodBack y llega a miles de usuarios activos en Lima que buscan buenas ofertas.' },
+  { icon: 'recycle', title: 'Reduce el desperdicio', desc: 'Mejora tu huella ambiental y comunica a tus clientes tu compromiso con la sostenibilidad y el planeta.' },
+  { icon: 'shield', title: 'Sin riesgos ni costos fijos', desc: 'Regístrate gratis. Solo pagas una pequeña comisión por cada venta exitosa. Sin sorpresas, sin letra chica.' },
 ]
 
 const process: ProcessStep[] = [
@@ -31,7 +33,7 @@ export default function ParaNegocios() {
     <>
       <section className="container business-hero">
         <div className="business-copy">
-          <span className="eyebrow">🍞 Para restaurantes, panaderías y más</span>
+          <span className="eyebrow">Para restaurantes, panaderías y más</span>
           <h1>Únete como negocio aliado de FoodBack</h1>
           <p>Reduce el desperdicio, genera ingresos extra y aumenta tu visibilidad ante miles de clientes en Lima. Sin costos fijos, sin complicaciones.</p>
           <div style={{ display: 'flex', alignItems: 'center', marginTop: '18px', flexWrap: 'wrap', gap: '8px' }}>
@@ -50,7 +52,7 @@ export default function ParaNegocios() {
         <div className="benefit-grid">
           {benefits.map((b) => (
             <article className="benefit-card" key={b.title}>
-              <div className="benefit-icon">{b.icon}</div>
+              <div className="benefit-icon"><Icon name={b.icon} /></div>
               <h3>{b.title}</h3>
               <p>{b.desc}</p>
             </article>

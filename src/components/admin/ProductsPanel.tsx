@@ -13,6 +13,7 @@ import {
   matchesCreationDateRange,
   type CreationDateRange,
 } from "../../utils/adminDateFilter";
+import Icon from "../Icon";
 
 type ProductStatus = ProductoEstado;
 
@@ -180,7 +181,7 @@ export default function ProductsPanel({
       <div className="admin-stats">
         <div className="stat-card">
           <span className="stat-icon" aria-hidden="true">
-            📦
+            <Icon name="package" />
           </span>
           <div>
             <p className="stat-value">{products.length}</p>
@@ -189,7 +190,7 @@ export default function ProductsPanel({
         </div>
         <div className="stat-card">
           <span className="stat-icon" aria-hidden="true">
-            🟢
+            <Icon name="checkCircle" />
           </span>
           <div>
             <p className="stat-value">{counts.get("activo")}</p>
@@ -198,7 +199,7 @@ export default function ProductsPanel({
         </div>
         <div className="stat-card">
           <span className="stat-icon" aria-hidden="true">
-            🕓
+            <Icon name="clock" />
           </span>
           <div>
             <p className="stat-value">{counts.get("pausado")}</p>
@@ -207,7 +208,7 @@ export default function ProductsPanel({
         </div>
         <div className="stat-card">
           <span className="stat-icon" aria-hidden="true">
-            🔴
+            <Icon name="circleX" />
           </span>
           <div>
             <p className="stat-value">{counts.get("agotado")}</p>
@@ -218,9 +219,11 @@ export default function ProductsPanel({
 
       <div className="admin-panel">
         <div className="admin-toolbar">
-          <div className="search-field">
-            <span aria-hidden="true">🔍</span>
+          <div className="search-field" role="search">
+            <span aria-hidden="true"><Icon name="search" /></span>
             <input
+              type="search"
+              aria-label="Buscar productos por nombre o comercio"
               value={query}
               onChange={(e) => updateFilter(setQuery)(e.target.value)}
               placeholder="Buscar producto o comercio"
@@ -307,7 +310,7 @@ export default function ProductsPanel({
                         disabled={!onLoadExpirationEvidence || evidenceDialog?.status === "loading"}
                         onClick={() => void showExpirationEvidence(p)}
                       >
-                        📅
+                        <Icon name="calendar" />
                       </button>
                       {p.status !== "activo" && (
                         <button
@@ -318,7 +321,7 @@ export default function ProductsPanel({
                             setPending({ product: p, action: "activar" })
                           }
                         >
-                          ✅
+                          <Icon name="check" />
                         </button>
                       )}
                       {p.status !== "pausado" && (
@@ -330,7 +333,7 @@ export default function ProductsPanel({
                             setPending({ product: p, action: "pausar" })
                           }
                         >
-                          ⏸️
+                          <Icon name="pause" />
                         </button>
                       )}
                       <button
@@ -342,7 +345,7 @@ export default function ProductsPanel({
                           setPending({ product: p, action: "archivar" })
                         }
                       >
-                        📦
+                        <Icon name="archive" />
                       </button>
                     </div>
                   </td>
@@ -371,14 +374,14 @@ export default function ProductsPanel({
               onClick={() => setPage(Math.max(1, currentPage - 1))}
               disabled={currentPage === 1}
             >
-              ◀
+              <Icon name="chevronLeft" />
             </button>
             <button
               type="button"
               onClick={() => setPage(Math.min(totalPages, currentPage + 1))}
               disabled={currentPage === totalPages}
             >
-              ▶
+              <Icon name="chevronRight" />
             </button>
           </div>
         </div>

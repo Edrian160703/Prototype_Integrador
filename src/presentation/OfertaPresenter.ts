@@ -12,6 +12,7 @@ export interface OfferCardData {
   reference?: string
   price: string
   categoriaChip: string
+  description?: string
 }
 
 export interface OfertaDetalle extends OfferCardData {
@@ -42,6 +43,7 @@ function mapOfertaDoc({ id, data, comercio }: OfertaConComercio): OfferCardData 
     reference: comercio?.reference,
     price: data.precio_oferta.toFixed(2),
     categoriaChip: categoria?.chip ?? 'Todos',
+    description: data.descripcion,
   }
 }
 
