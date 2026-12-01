@@ -341,10 +341,10 @@ export default function ProductsPanel({
           }
           message={
             pending.action === "pausar"
-              ? `${pending.product.name} dejará de mostrarse a los usuarios hasta que lo reactives.`
+              ? `${pending.product.name} y su oferta asociada dejarán de mostrarse a los usuarios hasta que los reactives.`
               : pending.action === "activar"
                 ? `${pending.product.name} volverá a estar visible para los usuarios.`
-                : `${pending.product.name} dejará de estar disponible para los usuarios, pero su registro se conservará en el historial.`
+                : `${pending.product.name} y su oferta asociada dejarán de estar disponibles para los usuarios, pero sus registros se conservarán en el historial.`
           }
           confirmLabel="Confirmar"
           variant={pending.action === "archivar" ? "danger" : "primary"}

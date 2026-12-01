@@ -84,7 +84,7 @@ export async function getOfertasVigentes(
     }
 
     const product = await productLookup
-    return product?.estado === 'activo' ? offer : null
+    return product?.estado === 'activo' && offer.data.estado === 'disponible' ? offer : null
   }))
 
   return enrichOfertas(

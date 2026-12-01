@@ -8,24 +8,27 @@ import { isValidDateOnly } from "../../utils/dateOnly";
 import type { OfertaConComercio } from "../../types/oferta";
 import Icon from "../Icon";
 
-type OfferStatus = "vigente" | "vencida" | "agotada";
+type OfferStatus = "vigente" | "vencida" | "agotada" | "suspendida";
 type OfferStatusFilter = "todos" | OfferStatus;
 
 const STATUS_LABELS: Record<OfferStatus, string> = {
   vigente: "Vigente",
   vencida: "Vencida",
   agotada: "Agotada",
+  suspendida: "Suspendida",
 };
 
 const STATUS_CLASSES: Record<OfferStatus, string> = {
   vigente: "status-activa",
   vencida: "status-suspendida",
   agotada: "status-pendiente",
+  suspendida: "status-suspendida",
 };
 
 const PAGE_SIZE = 8;
 
 function getOfferStatus(offer: OfertaConComercio, now: number): OfferStatus {
+  if (offer.data.estado === "pausada") return "suspendida";
   if (offer.data.cantidad_disponible <= 0) return "agotada";
   if (offer.data.fecha_limite.getTime() <= now) return "vencida";
   return "vigente";

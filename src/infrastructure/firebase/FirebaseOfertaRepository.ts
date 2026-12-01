@@ -148,6 +148,7 @@ export class FirebaseOfertaRepository implements
 
   async listByLimitDate(): Promise<Array<{ id: string; data: OfertaDocument }>> {
     const snapshot = await getDocs(query(collection(this.db, 'ofertas'), where('fecha_limite', '>', Timestamp.now())))
+    console.log(Timestamp.now())
     return snapshot.docs
       .filter((item) => item.data().estado !== 'archivada')
       .map((item) => ({ id: item.id, data: mapOfertaDocument(item.data()) }))
@@ -195,15 +196,38 @@ export class FirebaseOfertaRepository implements
   }
 
   async deleteOwned(id: string, uid: string): Promise<void> {
-    void uid
     const offerRef = doc(collection(this.db, 'ofertas'), id)
     await runTransaction(this.db, async (transaction) => {
       const snapshot = await transaction.get(offerRef)
       if (!snapshot.exists()) return
-      transaction.update(offerRef, {
-        estado: 'archivada',
-        archivedAt: serverTimestamp(),
-      })
+      const offer = snapshot.data()
+      if (offer.id_comercio !== uid) {
+        throw new Error('No tienes permiso para eliminar esta publicación.')
+      }
+
+      const productId = typeof offer.id_producto === 'string' ? offer.id_producto : ''
+      if (!productId) throw new Error('La oferta heredada no tiene un producto verificable.')
+      const productRef = doc(collection(this.db, 'productos'), productId)
+      const productSnapshot = await transaction.get(productRef)
+      if (!productSnapshot.exists()) throw new Error('El producto asociado ya no existe.')
+
+      const product = productSnapshot.data()
+      requireManagedInventoryPair(id, productId, offer, product, true)
+      const shouldArchiveOffer = offer.estado !== 'archivada'
+      const shouldArchiveProduct = product.archivedAt === undefined
+
+      if (shouldArchiveOffer) {
+        transaction.update(offerRef, {
+          estado: 'archivada',
+          archivedAt: serverTimestamp(),
+        })
+      }
+      if (shouldArchiveProduct) {
+        transaction.update(productRef, {
+          archivedAt: serverTimestamp(),
+          updatedAt: serverTimestamp(),
+        })
+      }
     })
   }
 }

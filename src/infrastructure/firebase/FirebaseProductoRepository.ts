@@ -4,9 +4,9 @@ import {
   getDoc,
   getDocs,
   query,
+  runTransaction,
   serverTimestamp,
   setDoc,
-  updateDoc,
   where,
   type Firestore,
 } from 'firebase/firestore'
@@ -28,6 +28,7 @@ import type {
 import { createCryptoIdGenerator } from '../cryptoIdGenerator'
 import { createReadableIdGenerator } from '../readableIdGenerator'
 import type { NamedIdGenerator } from '../../ports/idGenerator'
+import { requireManagedInventoryPair } from './inventoryLedger'
 
 export class FirebaseProductoRepository implements
   ProductoCreator,
@@ -83,17 +84,60 @@ export class FirebaseProductoRepository implements
 
   async updateEstado(idProducto: string, estado: ProductoEstado): Promise<void> {
     await assertFirebaseAdmin()
-    await updateDoc(doc(this.db, 'productos', idProducto), {
-      estado,
-      updatedAt: serverTimestamp(),
+    const productRef = doc(this.db, 'productos', idProducto)
+    await runTransaction(this.db, async (transaction) => {
+      const productSnapshot = await transaction.get(productRef)
+      if (!productSnapshot.exists()) throw new Error('El producto ya no existe.')
+      const product = productSnapshot.data()
+      const offerId = typeof product.inventory_offer_id === 'string'
+        ? product.inventory_offer_id
+        : ''
+
+      if (offerId) {
+        const offerRef = doc(this.db, 'ofertas', offerId)
+        const offerSnapshot = await transaction.get(offerRef)
+        if (!offerSnapshot.exists()) throw new Error('La oferta asociada ya no existe.')
+        const offer = offerSnapshot.data()
+        requireManagedInventoryPair(offerId, idProducto, offer, product)
+        transaction.update(offerRef, {
+          estado: estado === 'pausado' ? 'pausada' : 'disponible',
+        })
+      }
+
+      transaction.update(productRef, {
+        estado,
+        updatedAt: serverTimestamp(),
+      })
     })
   }
 
   async delete(idProducto: string): Promise<void> {
     await assertFirebaseAdmin()
-    await updateDoc(doc(this.db, 'productos', idProducto), {
-      archivedAt: serverTimestamp(),
-      updatedAt: serverTimestamp(),
+    const productRef = doc(this.db, 'productos', idProducto)
+    await runTransaction(this.db, async (transaction) => {
+      const productSnapshot = await transaction.get(productRef)
+      if (!productSnapshot.exists()) return
+      const product = productSnapshot.data()
+      const offerId = typeof product.inventory_offer_id === 'string'
+        ? product.inventory_offer_id
+        : ''
+
+      if (offerId) {
+        const offerRef = doc(this.db, 'ofertas', offerId)
+        const offerSnapshot = await transaction.get(offerRef)
+        if (!offerSnapshot.exists()) throw new Error('La oferta asociada ya no existe.')
+        const offer = offerSnapshot.data()
+        requireManagedInventoryPair(offerId, idProducto, offer, product, true)
+        transaction.update(offerRef, {
+          estado: 'archivada',
+          archivedAt: serverTimestamp(),
+        })
+      }
+
+      transaction.update(productRef, {
+        archivedAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      })
     })
   }
 

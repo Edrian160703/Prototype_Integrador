@@ -395,6 +395,18 @@ service cloud.firestore {
             && request.resource.data.inventory_offer_id == resource.data.inventory_offer_id
             && !request.resource.data.diff(resource.data).affectedKeys()
               .hasAny(['id_producto', 'id_comercio', 'stock', 'inventory_version', 'inventory_offer_id', 'last_inventory_operation_id']))
+          || (isStoreOwner(resource.data.id_comercio)
+            && request.resource.data.stock == resource.data.stock
+            && request.resource.data.estado == resource.data.estado
+            && request.resource.data.inventory_version == resource.data.inventory_version
+            && request.resource.data.inventory_offer_id == resource.data.inventory_offer_id
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['archivedAt', 'updatedAt'])
+            && request.resource.data.archivedAt == request.time
+            && resource.data.inventory_offer_id is string
+            && existsAfter(offerPath(resource.data.inventory_offer_id))
+            && getAfter(offerPath(resource.data.inventory_offer_id)).data.id_producto == productId
+            && getAfter(offerPath(resource.data.inventory_offer_id)).data.id_comercio == request.auth.uid
+            && getAfter(offerPath(resource.data.inventory_offer_id)).data.estado == 'archivada')
         );
       allow delete: if false;
     }
@@ -434,7 +446,17 @@ service cloud.firestore {
               .hasOnly(['estado', 'archivedAt'])
             && (
               (request.resource.data.estado == 'archivada'
-                && (isAdmin() || resource.data.id_comercio == request.auth.uid))
+                && (isAdmin() || resource.data.id_comercio == request.auth.uid)
+                && request.resource.data.archivedAt == request.time
+                && getAfter(productPath(resource.data.id_producto)).data.archivedAt is timestamp)
+              || (isAdmin()
+                && request.resource.data.estado == 'pausada'
+                && request.resource.data.archivedAt == resource.data.archivedAt
+                && getAfter(productPath(resource.data.id_producto)).data.estado == 'pausado')
+              || (isAdmin()
+                && request.resource.data.estado == 'disponible'
+                && request.resource.data.archivedAt == resource.data.archivedAt
+                && getAfter(productPath(resource.data.id_producto)).data.estado != 'pausado')
               || (resource.data.estado == 'archivada' && request.resource.data.estado == 'disponible' && isAdmin())
             ))
         );

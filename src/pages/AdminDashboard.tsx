@@ -342,9 +342,39 @@ function AdminDashboardContent() {
                   initialProducts={snapshot.products}
                   onStatusChange={handleProductStatusChange}
                   onDelete={handleProductDelete}
-                  onProductsChange={(items) =>
-                    setSnapshotOverrides((current) => ({ ...current, products: items }))
-                  }
+                  onProductsChange={(items) => {
+                    setSnapshotOverrides((current) => {
+                      const previousProducts = current.products ?? products ?? [];
+                      const removedIds = new Set(
+                        previousProducts
+                          .filter((product) => !items.some((item) => item.id === product.id))
+                          .map((product) => product.id),
+                      );
+                      const productsById = new Map(items.map((product) => [product.id, product]));
+                      const currentOffers = current.offers ?? offers;
+
+                      return {
+                        ...current,
+                        products: items,
+                        ...(currentOffers === null
+                          ? {}
+                          : {
+                              offers: currentOffers.flatMap((offer) => {
+                                if (removedIds.has(offer.data.id_producto)) return [];
+                                const product = productsById.get(offer.data.id_producto);
+                                if (!product) return [offer];
+                                return [{
+                                  ...offer,
+                                  data: {
+                                    ...offer.data,
+                                    estado: product.status === "pausado" ? "pausada" : "disponible",
+                                  },
+                                }];
+                              }),
+                            }),
+                      };
+                    });
+                  }}
                 />
               )}
             </div>

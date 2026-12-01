@@ -154,6 +154,7 @@ export default function MisPublicaciones({ uid }: Props) {
             </h3>
             <p className="profile-confirm-body">
               ¿Archivar "{ofertaAEliminar.data.nombre_producto}"? Dejará de estar disponible para nuevas reservas y se conservará para el historial.
+              También se archivará el producto asociado.
             </p>
             <div className="profile-confirm-actions">
               <button
