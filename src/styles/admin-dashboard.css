@@ -193,6 +193,80 @@ html[data-theme="dark"] .admin-page {
   gap: 1.25rem;
 }
 
+.admin-recent-statistics {
+  grid-column: 1 / -1;
+}
+
+.admin-recent-statistics-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.admin-recent-stat-card {
+  min-width: 0;
+  padding: 1rem;
+  border: 1px solid var(--admin-border);
+  border-radius: 0.8rem;
+  background: var(--admin-surface);
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
+}
+
+.admin-recent-stat-card h3 {
+  margin: 0 0 0.75rem;
+  font-size: 0.9rem;
+  color: var(--admin-muted);
+}
+
+.admin-recent-stat-card strong {
+  font-size: 1.35rem;
+  color: var(--admin-ink);
+}
+
+.admin-recent-stat-card span {
+  color: var(--admin-muted);
+  font-size: 0.78rem;
+}
+
+.admin-purchases-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.admin-purchase-card {
+  display: grid;
+  gap: 0.45rem;
+  padding: 1rem;
+  border: 1px solid var(--admin-border);
+  border-radius: 0.8rem;
+  background: var(--admin-surface);
+}
+
+.admin-purchase-card header,
+.admin-purchase-card div {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.admin-purchase-card p,
+.admin-purchase-card time {
+  margin: 0;
+  color: var(--admin-muted);
+  font-size: 0.82rem;
+}
+
+.admin-load-more {
+  margin-top: 1rem;
+  padding: 0.7rem 1rem;
+  border: 1px solid var(--admin-border);
+  border-radius: 0.65rem;
+  background: var(--admin-surface);
+  color: var(--admin-ink);
+  cursor: pointer;
+}
+
 .admin-overview-card {
   min-width: 0;
   padding: 1rem;
@@ -398,6 +472,9 @@ html[data-theme="dark"] .admin-global-stats .stat-icon {
   .admin-overview {
     grid-template-columns: 1fr;
   }
+  .admin-recent-statistics-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 @media (max-width: 760px) {
@@ -421,6 +498,9 @@ html[data-theme="dark"] .admin-global-stats .stat-icon {
     flex: 0 0 auto;
     width: auto;
     padding: 0.7rem 0.85rem;
+  }
+  .admin-purchases-list {
+    grid-template-columns: 1fr;
   }
 }
 

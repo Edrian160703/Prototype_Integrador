@@ -114,6 +114,14 @@ export async function getOfertasVigentes(
   return enrichOfertas(await repository.listByLimitDate(), comercios)
 }
 
+export function countOfertasCreadasDesde(
+  repository: OfertaListReader,
+  since: Date,
+  until: Date,
+): Promise<number> {
+  return repository.countCreatedSince(since, until)
+}
+
 export async function getOfertaById(
   idOferta: string,
   repository: OfertaByIdReader,

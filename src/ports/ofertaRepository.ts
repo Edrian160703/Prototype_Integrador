@@ -21,6 +21,7 @@ export interface OfertaByIdReader {
 export interface OfertaListReader {
   listAll(): Promise<Array<{ id: string; data: OfertaDocument }>>
   listByLimitDate(): Promise<Array<{ id: string; data: OfertaDocument }>>
+  countCreatedSince(since: Date, until: Date): Promise<number>
 }
 
 export interface OfertaOwnerReader {

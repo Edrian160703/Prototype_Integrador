@@ -2,12 +2,23 @@ import type { ManagedAccount } from "../../ports/accountRepository";
 import type { OfertaConComercio } from "../../types/oferta";
 import type { ReservaDocument } from "../../types/reserva";
 import type { AdminTab } from "../../hooks/useAdminDashboard";
+import type { CompraDocument } from "../../types/compra";
+import AdminEstadistica from "./AdminEstadistica";
 
 interface AdminOverviewProps {
   users: ManagedAccount[] | null;
   stores: ManagedAccount[] | null;
   reservations: ReservaDocument[] | null;
   offers: OfertaConComercio[] | null;
+  purchases?: CompraDocument[] | null;
+  purchasesError?: string | null;
+  offersCreatedCount?: number | null;
+  offersCreatedCountError?: string | null;
+  purchasesPeriodCount?: number | null;
+  purchasesPeriodCountError?: string | null;
+  accountsError?: string | null;
+  reservationsError?: string | null;
+  offersError?: string | null;
   onSelectAccount: (account: ManagedAccount) => void;
   onSelectTab: (tab: AdminTab) => void;
 }
@@ -54,11 +65,35 @@ export default function AdminOverview({
   stores,
   reservations,
   offers,
+  purchases = null,
+  purchasesError = null,
+  offersCreatedCount = null,
+  offersCreatedCountError = null,
+  purchasesPeriodCount = null,
+  purchasesPeriodCountError = null,
+  accountsError = null,
+  reservationsError = null,
+  offersError = null,
   onSelectAccount,
   onSelectTab,
 }: AdminOverviewProps) {
   return (
     <div className="admin-overview">
+      <AdminEstadistica
+        users={users}
+        stores={stores}
+        reservations={reservations}
+        offers={offers}
+        purchases={purchases}
+        offersCreatedCount={offersCreatedCount}
+        offersCreatedCountError={offersCreatedCountError}
+        purchasesPeriodCount={purchasesPeriodCount}
+        purchasesPeriodCountError={purchasesPeriodCountError}
+        accountsError={accountsError}
+        reservationsError={reservationsError}
+        offersError={offersError}
+        purchasesError={purchasesError}
+      />
       <section className="admin-overview-card">
         <header className="admin-overview-card-header">
           <h2>Ofertas publicadas</h2>

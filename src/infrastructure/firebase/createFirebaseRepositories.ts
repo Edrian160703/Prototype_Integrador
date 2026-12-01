@@ -54,6 +54,14 @@ export function createFirebaseRepositories(idGenerator: IdGenerator = createCryp
     return new FirebaseCompraRecorder(db, purchaseIds)
   })
 
+  const purchaseReader = createLazyRepository(async () => {
+    const [{ FirebaseCompraReader }, db] = await Promise.all([
+      import('./FirebaseCompraReader'),
+      getFirebaseFirestore(),
+    ])
+    return new FirebaseCompraReader(db, { assertAdmin: assertFirebaseAdmin })
+  })
+
   const accounts = createLazyRepository(async () => {
     const [{ FirebaseAccountRepository }, db] = await Promise.all([
       import('./FirebaseAccountRepository'),
@@ -93,6 +101,7 @@ export function createFirebaseRepositories(idGenerator: IdGenerator = createCryp
     commerces,
     reservations,
     purchases,
+    purchaseReader,
     accounts,
     userProfiles,
     publicationStorage,

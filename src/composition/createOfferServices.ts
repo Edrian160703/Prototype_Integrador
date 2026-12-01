@@ -4,6 +4,7 @@ import {
   deleteOferta,
   getOfertaById,
   getOfertas,
+  countOfertasCreadasDesde,
   getOfertasVigentes,
   getOfertasByOwner,
   updateOferta,
@@ -95,6 +96,8 @@ export function createOfferServices({
       const [offerRepository, commerceRepository] = await Promise.all([offers(), commerces()])
       return getOfertasVigentes(offerRepository, commerceRepository)
     },
+    countOfertasCreadasDesde: async (since, until) =>
+      countOfertasCreadasDesde(await offers(), since, until),
     getOfertaById: async (idOferta: string) => {
       const [offerRepository, commerceRepository] = await Promise.all([offers(), commerces()])
       return getOfertaById(idOferta, offerRepository, commerceRepository)

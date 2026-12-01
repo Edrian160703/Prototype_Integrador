@@ -14,6 +14,8 @@ import type { CheckoutRequest } from '../types/checkout'
 import type { EstadoReserva, ReservaConOferta, ReservaDocument } from '../types/reserva'
 import type { ProductExpirationEvidence, ProductoAdminRecord } from '../types/productoAdmin'
 import type { ProductoDocument } from '../types/producto'
+import type { CompraDocument } from '../types/compra'
+import type { PurchasePageRequest, PurchasePage, PurchasePeriodRequest } from '../ports/compraRepository'
 
 export interface ProductCatalogApplication {
   createProducto(uid: string, payload: ProductoPayload): Promise<string>
@@ -34,6 +36,7 @@ export interface ProductManagementApplication {
 export interface OfferListQueryApplication {
   getOfertas(): Promise<OfertaConComercio[]>
   getOfertasVigentes(): Promise<OfertaConComercio[]>
+  countOfertasCreadasDesde(since: Date, until: Date): Promise<number>
 }
 
 export interface OfferDetailsQueryApplication {
@@ -60,6 +63,11 @@ export interface OfferPublishingApplication {
 export interface AccountQueryApplication {
   listUsers(): Promise<ManagedAccount[]>
   listStores(): Promise<ManagedAccount[]>
+}
+
+export interface PurchaseAdminQueryApplication {
+  listPurchases(request?: PurchasePageRequest): Promise<PurchasePage>
+  countPurchases(request: PurchasePeriodRequest): Promise<number>
 }
 
 export interface AccountManagementApplication {
@@ -218,6 +226,7 @@ export interface ApplicationServices {
   offers: OfferApplication
   accounts: AccountApplication
   reservations: ReservationApplication
+  purchases: PurchaseAdminQueryApplication
   authentication: AuthenticationApplication
   userProfiles: UserProfileApplication
 }
@@ -225,6 +234,7 @@ export interface ApplicationServices {
 export type {
   AccountStatus,
   AuthIdentity,
+  CompraDocument,
   ManagedAccount,
   OfertaConComercio,
   OwnedOferta,

@@ -13,6 +13,8 @@ import type { ReservaDocument } from "../types/reserva";
 import type { OfertaConComercio } from "../types/oferta";
 import AdminOverview from "../components/admin/AdminOverview";
 import AdminAccountInspector from "../components/admin/AdminAccountInspector";
+import PurchasesPanel from "../components/admin/PurchasesPanel";
+import type { CompraDocument } from "../types/compra";
 
 const TABS: { key: AdminTab; label: string; icon: string }[] = [
   { key: "resumen", label: "Resumen", icon: "📊" },
@@ -21,6 +23,7 @@ const TABS: { key: AdminTab; label: string; icon: string }[] = [
   { key: "productos", label: "Productos", icon: "📦" },
   { key: "reservas", label: "Reservas", icon: "🧾" },
   { key: "ofertas", label: "Ofertas", icon: "🏷️" },
+  { key: "compras", label: "Compras", icon: "💳" },
 ];
 
 interface AdminSnapshot {
@@ -29,6 +32,7 @@ interface AdminSnapshot {
   products: ProductoAdminItem[] | null;
   reservations: ReservaDocument[] | null;
   offers: OfertaConComercio[] | null;
+  purchases: CompraDocument[] | null;
 }
 
 export default function AdminDashboard() {
@@ -108,6 +112,18 @@ function AdminDashboardContent() {
     products,
     reservations,
     offers,
+    offersCreatedCount,
+    offersCreatedCountError,
+    purchases,
+    purchasesPeriodCount,
+    purchasesPeriodCountError,
+    purchasesLoadError,
+    hasMorePurchases,
+    isLoadingMorePurchases,
+    loadMorePurchases,
+    accountsLoadError,
+    reservationsLoadError,
+    offersLoadError,
     loadError,
     handleUserStatusChange,
     handleUserDelete,
@@ -129,6 +145,7 @@ function AdminDashboardContent() {
     products: snapshotOverrides.products ?? products,
     reservations: snapshotOverrides.reservations ?? reservations,
     offers: snapshotOverrides.offers ?? offers,
+    purchases: snapshotOverrides.purchases ?? purchases,
   };
 
   return (
@@ -229,6 +246,15 @@ function AdminDashboardContent() {
               stores={snapshot.stores}
               reservations={snapshot.reservations}
               offers={snapshot.offers}
+              purchases={snapshot.purchases}
+              offersCreatedCount={offersCreatedCount}
+              offersCreatedCountError={offersCreatedCountError}
+              purchasesPeriodCount={purchasesPeriodCount}
+              purchasesPeriodCountError={purchasesPeriodCountError}
+              purchasesError={purchasesLoadError}
+              accountsError={accountsLoadError}
+              reservationsError={reservationsLoadError}
+              offersError={offersLoadError}
               onSelectAccount={setSelectedAccount}
               onSelectTab={setActiveTab}
             />
@@ -343,6 +369,23 @@ function AdminDashboardContent() {
               ) : (
                 <OffersPanel offers={snapshot.offers} />
               )}
+            </div>
+          )}
+
+          {activeTab === "compras" && (
+            <div
+              className="admin-tab-panel"
+              id="admin-panel-compras"
+              role="tabpanel"
+              aria-labelledby="admin-tab-compras"
+            >
+              <PurchasesPanel
+                purchases={snapshot.purchases}
+                loadError={purchasesLoadError}
+                hasMore={hasMorePurchases}
+                isLoadingMore={isLoadingMorePurchases}
+                onLoadMore={loadMorePurchases}
+              />
             </div>
           )}
         </div>
